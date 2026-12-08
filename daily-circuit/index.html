@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Circuit</title>
+<meta name="claude:search" content="A daily interactive learning game for engineering math and electrical engineering: calculus, linear algebra, differential equations, circuits, AC phasors, signals, digital logic and control. Short lessons with sliders and live plots, a daily set of five generated problems, streak LEDs and XP. Styled like a printed circuit board, similar to Brilliant or Duolingo for STEM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE everyday learning: playful, but exact like a datasheet
+   IDEA a printed circuit board: each course is a board, lessons are pads on a copper trace, finished pads light up
+   PICTURE a week of LEDs and the course boards; inside a lesson, a live plot or schematic you drive with sliders
+   COLOUR solder-mask green ground, copper traces, gold lit pads, white silkscreen; lessons on white paper with copper accent
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: date + LEDs left, today's two cards right, boards in columns below; phone: stacked in that order */
+:root{color-scheme:light dark;--pcb:light-dark(#0e4431,#06231a);--pcb2:light-dark(#155a41,#0c3326);--pcb3:light-dark(#1c6a4e,#124234);--trace:#c98a4e;--gold:#f5c542;--silk:#f3f1e7;--silk2:light-dark(#bcd6c9,#94b8a7);--paper:light-dark(#ffffff,#131816);--ink:light-dark(#16201b,#e8ede9);--mute:light-dark(#56645d,#9eaca5);--line:light-dark(#dce3de,#2a3430);--soft:light-dark(#f3f6f4,#1a211e);--acc:light-dark(#b4561a,#e8995a);--blue:light-dark(#2f62c9,#7ea6f7);--ok:light-dark(#14804a,#53cf8f);--okbg:light-dark(#e2f5e9,#10301f);--bad:light-dark(#bf3434,#f07c7c);--badbg:light-dark(#fce9e9,#381616)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--pcb);color:var(--silk);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.boot{padding:40px 20px;font-size:18px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:18px}
+.brand{display:flex;gap:10px;align-items:center;font:700 22px "Space Grotesk",sans-serif}
+.brand svg{width:34px;height:34px}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:var(--pcb2);font-weight:600;white-space:nowrap;font-size:15px}
+.chip svg{width:16px;height:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-block:28px 36px;align-items:center}
+.date{color:var(--silk2);margin:0 0 6px;font-weight:600}
+.hero h1{font-size:clamp(32px,4.6vw,52px)}
+.sk{font-size:17px;color:var(--silk2);margin:12px 0 0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:470px;margin-top:22px}
+.led{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--silk2);font-weight:600}
+.led svg{width:100%;max-width:48px;height:auto;overflow:visible}
+.led .lb{fill:#2a5c49;transition:fill .5s}
+.led .lr{fill:#21493a}
+.led .lg{stroke:#b9c4bf;stroke-width:2.5;fill:none}
+.led .lh{stroke:#fff;stroke-opacity:.45;stroke-width:2.5;fill:none;stroke-linecap:round}
+.led.on .lb{fill:var(--gold)}
+.led.on .lr{fill:#c99a22}
+.led.on svg{filter:drop-shadow(0 0 9px rgba(245,197,66,.75))}
+.led.td span{color:var(--silk);text-decoration:underline;text-underline-offset:4px}
+.sync{font-size:13px;color:var(--silk2);margin:14px 0 0}
+.todo{display:grid;gap:14px}
+.tcard{display:grid;gap:6px;text-align:left;border:0;border-radius:18px;padding:22px 22px 20px;background:var(--paper);color:var(--ink);box-shadow:0 6px 0 var(--pcb3);position:relative;transition:transform .12s}
+.tcard:hover{transform:translateY(-2px)}
+.tcard:active{transform:translateY(2px);box-shadow:0 3px 0 var(--pcb3)}
+.tk{font-size:14px;font-weight:600;color:var(--acc)}
+.tcard h2{font-size:clamp(24px,2.6vw,30px)}
+.tm{color:var(--mute);font-size:15px}
+.go{justify-self:start;margin-top:8px;background:var(--ink);color:var(--paper);border-radius:10px;padding:10px 20px;font-weight:600}
+.tag{display:inline-flex;gap:8px;align-items:center;color:var(--mute);font-size:14px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.boards-wrap{padding-block:8px 56px;background:linear-gradient(var(--pcb),var(--pcb))}
+.boards-wrap>h2{font-size:28px;margin-bottom:16px}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.board{background:var(--pcb2);border-radius:14px;padding:18px 16px 12px;background-image:radial-gradient(circle at 12px 12px,var(--pcb) 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,var(--pcb) 4px,transparent 5px)}
+.board header{display:flex;gap:10px;align-items:flex-start;padding:0 6px 10px}
+.board h3{font-size:21px;display:flex;align-items:center;gap:8px}
+.board p{margin:4px 0 0;font-size:14px;color:var(--silk2)}
+.cnt{margin-left:auto;font-weight:600;font-size:14px;color:var(--silk2);white-space:nowrap;padding-top:3px}
+.ls{position:relative}
+.ls::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:3px;background:var(--trace);border-radius:2px}
+.ln{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:6px 8px;border:0;background:none;text-align:left;border-radius:10px;font-size:15px}
+.ln:hover{background:rgba(255,255,255,.07)}
+.pad{width:28px;height:28px;border-radius:50%;flex:none;background:var(--pcb2);border:4px solid var(--trace);position:relative}
+.ln.dn .pad{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px rgba(245,197,66,.7)}
+.ln.nx .pad{border-color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
+.ln.nx span:last-child{font-weight:600}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(245,197,66,.22)}}
+.pl{position:fixed;inset:0;background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+.pbar{display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px);border-bottom:1px solid var(--line)}
+.x{width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;border-radius:10px;color:var(--mute)}
+.x:hover{background:var(--soft)}
+.segs{flex:1;display:flex;gap:4px;max-width:720px;margin:0 auto}
+.segs i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.segs i.on{background:var(--acc)}
+.segs i.cur{background:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.pxp{font-weight:600;color:var(--acc);white-space:nowrap;min-width:4em;text-align:right}
+.stage{flex:1;overflow-y:auto;padding:26px max(4vw,16px) 40px}
+.card{max-width:720px;margin:0 auto}
+.card p{font-size:17px;margin:.75em 0}
+.card .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.q{font-size:19px;font-weight:600;margin:1em 0 .7em}
+.card p.q{font-size:19px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--paper);min-height:52px;font-size:17px;display:flex;gap:12px;align-items:center}
+.opt kbd{font:600 13px Inter,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px;flex:none}
+.opt:hover:not(:disabled){border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}
+.opt[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--paper))}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{font:inherit;font-size:20px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;width:min(100%,260px);background:var(--paper);color:var(--ink)}
+.numrow input:focus{border-color:var(--blue);outline:none}
+.unit{font-size:18px;color:var(--mute);font-weight:600}
+.hint{font-size:14px!important;color:var(--mute)}
+.foot{border-top:1px solid var(--line);padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom,0px));background:var(--paper)}
+.foot.ok{background:var(--okbg);border-color:transparent}
+.foot.bad{background:var(--badbg);border-color:transparent}
+.footin{max-width:720px;margin:0 auto;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.fb{flex:1 1 320px;font-size:16px}
+.fb b{display:block;font:700 20px "Space Grotesk",sans-serif}
+.ok .fb b{color:var(--ok)}
+.bad .fb b{color:var(--bad)}
+.btns{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 26px;border-radius:12px;border:0;background:var(--ink);color:var(--paper);font-weight:600;font-size:16px}
+.btn:disabled{opacity:.3;cursor:default}
+.ok .btn{background:var(--ok);color:#fff}
+.btn2{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:600}
+.wid{margin:18px 0;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft)}
+.fig{position:relative;height:clamp(230px,38vh,330px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px;margin-top:8px}
+.ctl label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:5.2em;text-align:right;white-space:nowrap;font-weight:400}
+input[type=range]{accent-color:var(--acc);height:36px;width:100%;margin:0}
+.read{font-size:15px!important;color:var(--mute);margin:6px 0 0!important}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--soft);stroke-width:4px;stroke-linejoin:round}
+svg text.big{font:700 22px "Space Grotesk",sans-serif;fill:var(--ink)}
+svg text.lab{fill:var(--ink);font-weight:600}
+.gr{stroke:var(--line);stroke-width:1}
+.ax{stroke:var(--mute);stroke-width:1.2}
+.c1{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round}
+.c2{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round}
+.c3{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 5}
+.c4{fill:none;stroke:var(--mute);stroke-width:1;opacity:.55}
+.wire{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.pt{fill:var(--acc);stroke:var(--soft);stroke-width:3}
+.ptb{fill:var(--blue);stroke:var(--soft);stroke-width:2}
+.rect{fill:color-mix(in srgb,var(--acc) 22%,transparent);stroke:var(--acc);stroke-width:1}
+.area{fill:color-mix(in srgb,var(--acc) 22%,transparent);stroke:var(--acc);stroke-width:2}
+.area.neg{fill:color-mix(in srgb,var(--blue) 22%,transparent);stroke:var(--blue)}
+.fa{fill:var(--acc)}
+.fb2{fill:var(--blue)}
+.lg{display:grid;gap:14px}
+.ins{display:flex;gap:10px;flex-wrap:wrap}
+.tog{min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:600;font-size:17px}
+.tog.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--paper))}
+.gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.gate{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-weight:600}
+.gate i{width:18px;height:18px;border-radius:50%;background:var(--line);margin-left:auto}
+.gate.on i{background:var(--gold);box-shadow:0 0 8px rgba(245,197,66,.9)}
+.gate b{font-variant-numeric:tabular-nums}
+.done{max-width:560px;margin:4vh auto 0;text-align:center;display:grid;gap:14px;justify-items:center}
+.done .led{width:110px}
+.done .led svg{max-width:110px}
+.done h2{font-size:clamp(32px,5vw,44px)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin-top:8px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px 8px;background:var(--soft)}
+.stat b{display:block;font:700 30px "Space Grotesk",sans-serif;color:var(--ink)}
+.stat span{font-size:14px;color:var(--mute)}
+.done .btns{margin:10px auto 0;justify-content:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding-block:18px 28px}.week{max-width:none}}
+@media(max-width:480px){.btns{width:100%}.btns .btn{flex:1}.stage{padding-top:18px}.card p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p class="boot">Loading Daily Circuit…</p></div>
+
+<script type="text/x-lessons" id="lessons">
+COURSE calc :: Calculus :: Slopes, areas and the approximations engineers live on :: #d9772f
+LESSON deriv :: The derivative is a slope
+L Zoom in far enough on any smooth curve and it looks like a straight line. The slope of that line is the **derivative**.
+L Drag the point along $f(x)=x^2$. The orange line touches the curve and has the same slope as the curve right there.
+W tangent
+N Set the point to $x=1.5$. What is the slope there? :: 3 :: 0.05 :: :: The readout shows $3$. For $x^2$ the slope at $x=a$ is $2a$, and $2(1.5)=3$.
+M From the readout, what is the slope of $x^2$ at any point $x=a$? :: $a^2$ ;; *$2a$ ;; $a/2$ ;; always $2$ :: At $1$ it's $2$, at $1.5$ it's $3$: the slope is double $a$. So $\frac{d}{dx}x^2=2x$.
+L That pattern generalises to the **power rule**: $$\frac{d}{dx}x^n = n\,x^{n-1}$$
+N What is the derivative of $x^3$ at $x=2$? :: 12 :: :: :: $3x^2$ at $x=2$ is $3\cdot4=12$.
+M A cart's position is $x(t)$. What is $\frac{dx}{dt}$? :: Acceleration ;; *Velocity ;; Distance travelled ;; Jerk :: The rate of change of position is velocity; of velocity, acceleration.
+LESSON chain :: The chain rule
+L When one quantity drives another, rates multiply, like gears. If gear A turns 3 times as fast as B, and B twice as fast as C, then A turns 6 times as fast as C.
+L $$\frac{d}{dx}f(g(x)) = f'(g(x))\cdot g'(x)$$
+N What is $\frac{d}{dx}\sin(3x)$ at $x=0$? :: 3 :: :: :: Outer derivative $\cos(3x)=1$ at $0$, times inner derivative $3$.
+N What is $\frac{d}{dx}(2x+1)^3$ at $x=0$? :: 6 :: :: :: $3(2x+1)^2\cdot 2$ at $x=0$ is $3\cdot1\cdot2=6$.
+M Which is $\frac{d}{dt}e^{-t/\tau}$? :: $e^{-t/\tau}$ ;; *$-\frac{1}{\tau}e^{-t/\tau}$ ;; $-t\,e^{-t/\tau}$ ;; $\tau e^{-t/\tau}$ :: The inner function $-t/\tau$ has derivative $-1/\tau$. You'll meet this exact derivative in every RC and RL circuit.
+L A capacitor's current is $i = C\,\frac{dv}{dt}$. If $v(t)=5\sin(100t)$ V, the chain rule gives $\frac{dv}{dt}=500\cos(100t)$ V/s.
+N With $C=10\,\mu\text{F}$, what is the peak current in mA? :: 5 :: :: mA :: $i_{max}=C\cdot500 = 10^{-5}\cdot500 = 5\times10^{-3}$ A, which is $5$ mA.
+LESSON integral :: Integrals are areas
+L Chop the area under a curve into thin rectangles and add them up. As the rectangles get thinner, the sum approaches the exact area: the **integral**.
+W riemann
+N Set $n=3$. What does the left sum give for $\int_0^3 x^2\,dx$? :: 5 :: 0.01 :: :: Heights at $x=0,1,2$ are $0,1,4$, each width $1$: total $5$.
+M Slide $n$ up. Which value do the sums approach? :: 8 ;; *9 ;; 10 ;; 27 :: The exact area is $\frac{3^3}{3}=9$.
+L The **fundamental theorem of calculus** says integration undoes differentiation: $$\int_a^b f'(x)\,dx = f(b)-f(a)$$
+N Evaluate $\int_0^2 3x^2\,dx$. :: 8 :: :: :: An antiderivative of $3x^2$ is $x^3$, so $2^3-0^3=8$.
+N Charge is the integral of current, $q=\int i\,dt$. A steady $2$ mA flows for $3$ s. How much charge, in mC? :: 6 :: :: mC :: The area under a flat line: $2\text{ mA}\times3\text{ s}=6$ mC.
+LESSON taylor :: Taylor series
+L Near a point, any smooth function is close to a polynomial. For $\sin x$ around $0$: $$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots$$
+L Add terms and watch the polynomial hug the curve over a wider range.
+W taylor
+M Using only the first term, $\sin x\approx x$. Where is that accurate? :: Everywhere ;; *Near $x=0$ ;; Near $x=\pi$ ;; Only at $x=1$ :: This is the **small-angle approximation**, good while $|x|$ is small. It is how pendulum and phase-locked-loop analyses become linear.
+N Approximate $e^{0.2}$ with $1+x+\frac{x^2}{2}$. :: 1.22 :: 0.001 :: :: $1+0.2+0.02=1.22$. The true value is $1.2214$.
+M Engineers model a diode near its operating point as a straight line. What are they using? :: The chain rule ;; *A first-order Taylor expansion ;; An integral ;; A Fourier series :: Keeping the constant and linear terms gives the **small-signal model**, the backbone of transistor amplifier design.
+COURSE linalg :: Linear algebra :: Matrices as machines that move space :: #3b6fd8
+LESSON transform :: Matrices move space
+L A $2\times2$ matrix moves every point in the plane. Its columns say where the two basis arrows land: $\hat\imath=(1,0)$ goes to the first column, $\hat\jmath=(0,1)$ to the second.
+L Change the entries and watch the grid bend. Orange is $\hat\imath$, blue is $\hat\jmath$.
+W matrix
+M What does $\begin{pmatrix}2&0\\0&1\end{pmatrix}$ do? :: Rotates by 90° ;; *Stretches horizontally by 2 ;; Stretches vertically by 2 ;; Reflects :: $\hat\imath$ lands at $(2,0)$ and $\hat\jmath$ stays put.
+N Under $\begin{pmatrix}1&2\\0&1\end{pmatrix}$, the point $(0,1)$ lands at $(x,1)$. What is $x$? :: 2 :: :: :: It's the second column, $(2,1)$. This is a **shear**.
+M Which matrix rotates the plane 90° counter-clockwise? :: $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ ;; $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ ;; *$\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ ;; $\begin{pmatrix}-1&0\\0&-1\end{pmatrix}$ :: $\hat\imath\to(0,1)$ and $\hat\jmath\to(-1,0)$: those are the columns.
+LESSON det :: The determinant is an area
+L The shaded square starts with area $1$. After the transformation its area is $|\det A|$, where $$\det\begin{pmatrix}a&b\\c&d\end{pmatrix}=ad-bc$$
+W matrix
+N Compute $\det\begin{pmatrix}3&1\\2&4\end{pmatrix}$. :: 10 :: :: :: $3\cdot4-1\cdot2=10$.
+M What does $\det A=0$ mean? :: The matrix is a rotation ;; *Space is squashed onto a line or a point ;; Areas double ;; Nothing special :: Zero area means a dimension collapsed, so $A$ can't be undone: it has no inverse.
+M A negative determinant means... :: *The plane was flipped over ;; The area is negative ;; The matrix is invalid ;; It rotated past 180° :: The sign tracks orientation: $\hat\imath$ and $\hat\jmath$ swapped sides. The square turns blue in the widget.
+N The unit square goes through $\begin{pmatrix}2&1\\1&2\end{pmatrix}$. What is its new area? :: 3 :: :: :: $2\cdot2-1\cdot1=3$.
+LESSON eigen :: Eigenvectors
+L Most vectors get knocked off their line by a matrix. **Eigenvectors** stay on it, only stretched by a factor $\lambda$, the **eigenvalue**: $$A\mathbf v=\lambda\mathbf v$$
+L Here $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$. Rotate the blue $\mathbf v$ until $A\mathbf v$ (orange) points the same way.
+W eigen
+M At which angle do they first line up? :: 0° ;; 30° ;; *45° ;; 90° :: At 45°, $\mathbf v=(1,1)/\sqrt2$ and $A\mathbf v=3\mathbf v$.
+N What is the stretch factor $\lambda$ at 45°? :: 3 :: 0.05 :: :: $A(1,1)=(3,3)$.
+N Keep rotating. At 135° they line up again. What is $\lambda$ there? :: 1 :: 0.05 :: :: $A(-1,1)=(-1,1)$, so $\lambda=1$.
+L Why engineers care: a linear system $\dot{\mathbf x}=A\mathbf x$ splits into independent **modes** along the eigenvectors, each growing or decaying like $e^{\lambda t}$.
+M $\dot{\mathbf x}=A\mathbf x$ has eigenvalues $-1$ and $-3$. Over time the state... :: grows without bound ;; *decays to zero ;; oscillates forever ;; stays constant :: Both $e^{-t}$ and $e^{-3t}$ die out: the system is **stable**.
+LESSON systems :: Circuits are linear systems
+L Write KCL at every node of a resistor circuit and you get $A\mathbf x=\mathbf b$: node voltages in $\mathbf x$, conductances in $A$, sources in $\mathbf b$. That is what SPICE solves, over and over.
+N Solve $2x+y=5$ and $x-y=1$. What is $x$? :: 2 :: :: :: Add the equations: $3x=6$.
+M If $\det A=0$, the system $A\mathbf x=\mathbf b$... :: always has exactly one solution ;; *has no solution or infinitely many ;; has exactly two solutions ;; has $\mathbf x=0$ :: $A$ squashes space, so either $\mathbf b$ is off the squashed line (no solution) or many $\mathbf x$ land on it (infinitely many). In a circuit it usually means a floating node.
+N $\begin{pmatrix}2&0\\0&4\end{pmatrix}\mathbf x=\begin{pmatrix}6\\8\end{pmatrix}$. What is $x_1+x_2$? :: 5 :: :: :: Diagonal systems decouple: $x_1=3$ and $x_2=2$.
+COURSE ode :: Differential equations :: Circuits and heat, evolving in time :: #8a55d0
+LESSON rc :: RC circuits
+L Close a switch onto a resistor and a capacitor. KVL gives a first-order ODE: $$RC\frac{dv}{dt}+v=V_s$$ with solution $v(t)=V_s\left(1-e^{-t/RC}\right)$.
+L The **time constant** $\tau=RC$ sets the speed. Try it with $V_s=5$ V:
+W rc
+N What is $\tau$ for $R=10\,\text{k}\Omega$ and $C=100\,\mu\text{F}$, in seconds? :: 1 :: :: s :: $10^4\cdot10^{-4}=1$ s.
+N At $t=\tau$ the capacitor reaches what percent of $V_s$? :: 63.2 :: 0.5 :: % :: $1-e^{-1}\approx0.632$.
+M Roughly when is it fully charged? :: $\tau$ ;; $2\tau$ ;; *$5\tau$ ;; never, meaningfully :: $1-e^{-5}\approx99.3\%$. Engineers call $5\tau$ settled.
+LESSON rlc :: RLC and damping
+L Add an inductor and the ODE becomes second order: $$\ddot y+2\zeta\omega_0\dot y+\omega_0^2y=\omega_0^2u$$ Here $\omega_0$ is the natural frequency and $\zeta$ the **damping ratio**. This plot is a step response with $\omega_0=1$.
+W rlc
+M With $\zeta<1$ the step response... :: rises slowly with no overshoot ;; *overshoots and rings ;; never reaches 1 ;; grows forever :: Underdamped systems oscillate as they settle.
+N Which $\zeta$ gives the fastest response with no overshoot? :: 1 :: 0.01 :: :: **Critical damping**, $\zeta=1$.
+L For a series RLC: $\omega_0=\dfrac{1}{\sqrt{LC}}$ and $\zeta=\dfrac{R}{2}\sqrt{\dfrac{C}{L}}$.
+N $L=1$ mH and $C=1\,\mu$F. What is $\omega_0$ in krad/s? :: 31.6 :: 0.2 :: krad/s :: $1/\sqrt{10^{-9}}\approx31{,}623$ rad/s.
+N Same $L$ and $C$. Which $R$ makes it critically damped, in Ω? :: 63.2 :: 0.5 :: Ω :: $R=2\sqrt{L/C}=2\sqrt{1000}\approx63.2$ Ω.
+LESSON laplace :: The Laplace transform
+L The Laplace transform turns derivatives into multiplication by $s$, so ODEs become algebra: $$\mathcal L\{\dot f\}=sF(s)-f(0)$$
+L The RC low-pass becomes $H(s)=\dfrac{V_{out}}{V_{in}}=\dfrac{1}{1+sRC}$.
+N With $RC=0.5$ s, where is the pole of $H(s)$? :: -2 :: :: :: $1+0.5s=0$ at $s=-2$.
+M A pole in the right half-plane, $\text{Re}\,s>0$, means... :: faster settling ;; *an unstable, growing response ;; a zero in the output ;; nothing in particular :: Each pole contributes $e^{st}$; a positive real part means growth.
+M What is $\mathcal L\{1\}$, the unit step? :: $1$ ;; $s$ ;; *$1/s$ ;; $e^{-s}$ :: $\int_0^\infty e^{-st}dt=1/s$. Integrating is dividing by $s$.
+LESSON heat :: PDEs: the heat equation
+L Temperature in a rod obeys a **partial** differential equation, changing in both time and space: $$\frac{\partial u}{\partial t}=\alpha\frac{\partial^2u}{\partial x^2}$$
+L **Separation of variables** writes $u$ as a sum of sine modes, each decaying on its own: $$u(x,t)=\sum_n b_n e^{-\alpha n^2 t}\sin(nx)$$ for a rod of length $\pi$ with both ends held at $0$. Here $\alpha=1$ and the rod starts with a hot middle third.
+W heat
+M Drag time forward. Which features vanish first? :: The broad hump ;; *The sharp corners ;; Both at the same rate ;; Neither :: Sharp corners need high-$n$ modes, and those decay like $e^{-\alpha n^2t}$: fast.
+N With $\alpha=1$, the $n=3$ mode decays like $e^{-kt}$. What is $k$? :: 9 :: :: :: $\alpha n^2=9$: nine times faster than $n=1$.
+M Why should an EE care? A long, thin RC line, like an on-chip wire, obeys... :: Ohm's law only ;; *the same diffusion equation ;; the wave equation ;; no PDE at all :: Voltage on a distributed RC line diffuses exactly like heat. That's why long on-chip wires are slow: delay grows with length squared.
+COURSE circ :: Circuits :: From Ohm's law to Thévenin :: #d4a017
+LESSON ohm :: Ohm, KVL and KCL
+L Three rules carry most of circuit analysis. **Ohm's law**: $V=IR$. **KVL**: voltages around any loop sum to zero. **KCL**: currents into any node sum to zero.
+N $12$ V across $4\,\text{k}\Omega$. What is the current in mA? :: 3 :: :: mA :: $12/4000=3$ mA.
+N $5$ mA flows into a node and $2$ mA leaves through one branch. How much leaves through the other, in mA? :: 3 :: :: mA :: KCL: what goes in comes out.
+N $1$, $2$ and $3\,\text{k}\Omega$ in series. Total, in kΩ? :: 6 :: :: kΩ :: Series resistances add.
+N $6\,\text{k}\Omega$ in parallel with $3\,\text{k}\Omega$, in kΩ? :: 2 :: :: kΩ :: $\frac{6\cdot3}{6+3}=2$. A parallel pair is always smaller than its smaller resistor.
+LESSON divider :: The voltage divider
+L Two resistors in series split a voltage in proportion to their sizes: $$V_{out}=V_s\frac{R_2}{R_1+R_2}$$
+W divider
+N $V_s=12$ V, $R_1=2\,\text{k}\Omega$, $R_2=1\,\text{k}\Omega$. What is $V_{out}$? :: 4 :: :: V :: $12\cdot\frac13=4$ V.
+N You need $5$ V from $9$ V with $R_1=4\,\text{k}\Omega$. What $R_2$, in kΩ? :: 5 :: :: kΩ :: $\frac{R_2}{4+R_2}=\frac59$ gives $R_2=5$.
+M Connect a load across $R_2$. What happens to $V_{out}$? :: It rises ;; *It drops ;; It stays the same ;; It goes negative :: The load sits in parallel with $R_2$, so the bottom resistance shrinks. This is **loading**, and why dividers make poor power supplies.
+LESSON thevenin :: Thévenin equivalents
+L Any linear network, seen from two terminals, acts like one source $V_{th}$ in series with one resistor $R_{th}$. $V_{th}$ is the open-circuit voltage. For $R_{th}$, zero the sources and look back in.
+N A divider from $12$ V with $R_1=R_2=4\,\text{k}\Omega$. What is $V_{th}$ at the midpoint? :: 6 :: :: V :: Half of $12$.
+N And $R_{th}$, in kΩ? :: 2 :: :: kΩ :: Short the source: $4\parallel4=2$ kΩ.
+N Which load resistance receives the most power, in kΩ? :: 2 :: :: kΩ :: **Maximum power transfer**: $R_L=R_{th}$.
+N How much power is that, in mW? :: 4.5 :: 0.01 :: mW :: $\frac{V_{th}^2}{4R_{th}}=\frac{36}{8000}$ W $=4.5$ mW.
+LESSON lc :: Capacitors and inductors
+L A capacitor stores energy in an electric field, an inductor in a magnetic one: $$i=C\frac{dv}{dt},\qquad v=L\frac{di}{dt}$$
+M At DC steady state, a capacitor acts like... :: *an open circuit ;; a short circuit ;; a resistor ;; a battery :: Voltage isn't changing, so no current flows. An inductor is the opposite: a short.
+N Energy in $100\,\mu$F charged to $10$ V, in mJ? :: 5 :: :: mJ :: $\frac12CV^2=\frac12\cdot10^{-4}\cdot100=5$ mJ.
+N Current through a $2$ H inductor rises at $3$ A/s. What is the voltage across it? :: 6 :: :: V :: $L\,\frac{di}{dt}=6$ V.
+M Why does a relay coil need a flyback diode? :: To make it switch faster ;; *Cutting inductor current causes a huge voltage spike ;; To store charge ;; To bias it :: $v=L\,di/dt$: a sudden stop means an enormous $di/dt$. The diode gives the current somewhere to go.
+COURSE ac :: AC and phasors :: Complex numbers that spin :: #d0453a
+LESSON complex :: Complex numbers as arrows
+L A complex number $z=a+jb$ is an arrow in the plane. Engineers write $j$ because $i$ is already current. In polar form, $z=re^{j\theta}=r\angle\theta$.
+L The dashed arrow is $jz$.
+W complex
+N What is the magnitude of $3+4j$? :: 5 :: :: :: $\sqrt{9+16}=5$.
+N What is the angle of $j$, in degrees? :: 90 :: :: ° :: $j$ points straight up.
+M Multiplying by $j$... :: doubles the length ;; *rotates the arrow 90° ;; reflects it ;; does nothing :: $j=1\angle90°$. Multiplying multiplies lengths and adds angles.
+LESSON phasor :: Phasors
+L A sinusoid is the shadow of a spinning arrow. Freeze the arrow at $t=0$ and you have its **phasor**: $V_m\cos(\omega t+\phi)\ \leftrightarrow\ V_m\angle\phi$.
+W phasor
+L In phasor form, capacitors and inductors act like complex resistors called **impedances**: $$Z_R=R,\quad Z_L=j\omega L,\quad Z_C=\frac{1}{j\omega C}$$
+N What is $|Z_C|$ for $1\,\mu$F at $1$ kHz, in Ω? :: 159.2 :: 1 :: Ω :: $\frac{1}{2\pi\cdot1000\cdot10^{-6}}\approx159$ Ω.
+N A $3$ Ω resistor in series with $4$ Ω of inductive reactance. What is $|Z|$? :: 5 :: :: Ω :: $|3+4j|=5$.
+M In an inductor, current ___ voltage by 90°. :: leads ;; *lags ;; matches ;; cancels :: $Z_L=j\omega L$: voltage is $j$ times current, so voltage leads and current lags. Remember **ELI the ICE man**.
+LESSON filter :: Filters and decibels
+L An RC low-pass passes slow signals and blocks fast ones: $$|H(f)|=\frac{1}{\sqrt{1+(f/f_c)^2}},\qquad f_c=\frac{1}{2\pi RC}$$
+W bode
+N $R=1\,\text{k}\Omega$ and $C=1\,\mu$F. What is $f_c$ in Hz? :: 159.2 :: 1 :: Hz :: $\frac{1}{2\pi\cdot10^{-3}}\approx159$ Hz.
+N What is the gain at $f_c$, in dB? :: -3 :: 0.05 :: dB :: $20\log_{10}(1/\sqrt2)\approx-3.01$ dB: the **−3 dB point**.
+N Far above $f_c$, how many dB per decade does the gain change by? :: -20 :: :: dB/dec :: Each tenfold rise in $f$ cuts the gain tenfold, which is $-20$ dB.
+COURSE sig :: Signals :: Frequencies, samples and spectra :: #23a194
+LESSON fourier :: Fourier series
+L Any periodic signal is a sum of sines. A square wave is $$\frac4\pi\left(\sin t+\frac{\sin3t}{3}+\frac{\sin5t}{5}+\cdots\right)$$
+W fourier
+M Which harmonics build a square wave? :: All of them ;; *Odd ones only ;; Even ones only ;; Just the fundamental :: Its half-wave symmetry cancels the even ones.
+N What is the 3rd harmonic's amplitude, as a fraction of the fundamental? :: 1/3 :: 0.005 :: :: $\frac{1}{3}$. Typing 1/3 or 0.333 both work.
+M Add many terms. What happens at the jumps? :: The overshoot disappears ;; *About 9% overshoot remains ;; It becomes exact ;; It blows up :: The **Gibbs phenomenon**: the ripple gets narrower but its peak stays.
+LESSON sampling :: Sampling and aliasing
+L An ADC measures a signal $f_s$ times a second. If the signal changes too fast between samples, it impersonates a slower one. That's **aliasing**.
+W alias
+N Audio goes up to $20$ kHz. What is the minimum sample rate, in kHz? :: 40 :: :: kHz :: **Nyquist**: $f_s>2f_{max}$. CDs use $44.1$ kHz for margin.
+N A $7$ kHz tone is sampled at $10$ kHz. At what frequency does it appear, in kHz? :: 3 :: :: kHz :: $|7-10|=3$ kHz. It folds back around $f_s/2$.
+M Why put a low-pass filter before an ADC? :: To boost gain ;; *To remove content above $f_s/2$ that would alias ;; To save power ;; To add dither :: Once aliased, a tone can't be told apart from a real low one. The **anti-aliasing filter** stops it beforehand.
+COURSE logic :: Digital logic :: Bits, gates and binary :: #7d8f99
+LESSON gates :: Gates and Boolean algebra
+L Digital circuits compute with two values, 0 and 1. Flip the inputs and watch each gate's output LED.
+W logic
+M Which gate outputs 1 only when its inputs differ? :: AND ;; OR ;; *XOR ;; NAND :: Exclusive-or. An XOR and an AND make a half adder.
+M By De Morgan's law, $\overline{A\cdot B}=$ :: $\bar A\cdot\bar B$ ;; *$\bar A+\bar B$ ;; $A+B$ ;; $\overline{A+B}$ :: Negate each input and swap AND with OR.
+N How many rows are in the truth table of a 3-input gate? :: 8 :: :: :: $2^3=8$.
+M Why are NAND gates called universal? :: They are the fastest ;; *Any logic function can be built from NANDs alone ;; They use no power ;; They have three inputs :: NOT, AND and OR can each be made from NANDs.
+LESSON binary :: Binary numbers
+L Each binary digit is a power of two: $1011_2 = 8+0+2+1 = 11$. Hexadecimal packs four bits per digit: $\text{0x1F}=31$.
+N What is $11010_2$ in decimal? :: 26 :: :: :: $16+8+2=26$.
+N What is $\text{0xFF}$ in decimal? :: 255 :: :: :: $15\cdot16+15=255$.
+N How many bits do you need to count 1000 different values? :: 10 :: :: bits :: $2^{10}=1024\ge1000$, while $2^9=512$ is too few.
+M In 8-bit two's complement, $11111111_2$ is... :: 255 ;; *−1 ;; −127 ;; 0 :: Add 1 and it wraps to 0, so it must be $-1$.
+COURSE ctrl :: Control :: Feedback that steers :: #b0683a
+LESSON feedback :: Proportional feedback
+L Measure the output, compare it with the target, and push by $K$ times the error. With a first-order plant, the output settles at $$y_\infty=\frac{K}{1+K}$$
+W pcontrol
+N With $K=9$, where does the output settle? :: 0.9 :: 0.005 :: :: $9/10$: a 10% **steady-state error**.
+M Raising $K$... :: slows the response ;; *speeds it up and shrinks the error ;; removes the error exactly ;; changes nothing :: The error is $\frac{1}{1+K}$, and the closed-loop pole moves to $-(1+K)/\tau$.
+M What removes the steady-state error entirely? :: More proportional gain ;; *An integral term ;; A lower $K$ ;; A faster sensor :: Integral action keeps pushing while any error remains: the I in **PID**.
+M Real loops have delay. Cranking $K$ too high leads to... :: perfect tracking ;; *oscillation and instability ;; lower power ;; nothing :: With delay, each correction arrives late and overshoots, again and again.
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=x=>Math.abs(x)<1e-9?'0':String(+(+x).toPrecision(4));
+function tex(s){
+  const K=window.katex;
+  return String(s).split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g).map(p=>{
+    if(p.length>4&&p.startsWith('$$'))return K?K.renderToString(p.slice(2,-2),{displayMode:true,throwOnError:false}):esc(p);
+    if(p.length>2&&p.startsWith('$'))return K?K.renderToString(p.slice(1,-1),{throwOnError:false}):esc(p);
+    return esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  }).join('');
+}
+
+/* ---------- lessons ---------- */
+const COURSES=[],LES={},CBY={};
+{
+  let c,l,last,curW=null;
+  for(const raw of document.getElementById('lessons').textContent.split('\n')){
+    const line=raw.trim();if(!line)continue;
+    const tag=line.split(' ')[0],body=line.slice(tag.length+1),f=body.split(/\s*::\s*/);
+    if(tag==='COURSE'){c={id:f[0],name:f[1],desc:f[2],col:f[3],ls:[]};COURSES.push(c);CBY[c.id]=c}
+    else if(tag==='LESSON'){l={id:c.id+'-'+f[0],title:f[1],c,steps:[]};c.ls.push(l);LES[l.id]=l;last=null}
+    else if(tag==='L'){if(last&&last.t==='learn'&&!last.w)last.p.push(body);else{last={t:'learn',p:[body]};l.steps.push(last);curW=null}}
+    else if(tag==='W'){if(!last){last={t:'learn',p:[]};l.steps.push(last)}last.w=body;curW=body}
+    else if(tag==='N'){last={t:'num',q:f[0],a:f[1],tol:f[2]?+f[2]:null,unit:f[3]||'',why:f[4]||'',w:curW};l.steps.push(last)}
+    else if(tag==='M'){const o=f[1].split(/\s*;;\s*/);last={t:'mc',q:f[0],opts:o.map(x=>x.replace(/^\*/,'')),a:o.findIndex(x=>x.startsWith('*')),why:f[2]||'',w:curW};l.steps.push(last)}
+  }
+}
+
+/* ---------- seeded problems ---------- */
+function hash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=hash(seed);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tools(r){return{r,int:(a,b)=>a+Math.floor(r()*(b-a+1)),pick:a=>a[Math.floor(r()*a.length)]}}
+const co=c=>c===1?'':c===-1?'-':c, pw=n=>n===1?'':`^{${n}}`;
+const G={
+  deriv:['calc',T=>{const a=T.int(2,6),n=T.int(2,4),k=T.int(1,3),A=a*n*k**(n-1);return{q:`Let $f(x)=${a}x^{${n}}$. What is $f'(${k})$?`,a:A,why:`Power rule: $f'(x)=${a*n}x${pw(n-1)}$, so $f'(${k})=${A}$.`}}],
+  integ:['calc',T=>{const c=T.int(1,4),n=T.int(1,3),b=T.int(1,3),A=c*b**(n+1)/(n+1);return{q:`Evaluate $\\int_0^{${b}} ${co(c)}x${pw(n)}\\,dx$.`,a:A,why:`An antiderivative is $\\frac{${c}}{${n+1}}x^{${n+1}}$. At $x=${b}$ that's $${fmt(A)}$.`}}],
+  expd:['calc',T=>{const A=T.int(2,12),tau=T.pick([0.5,1,2,4]);return{q:`$v(t)=${A}e^{-t/${tau}}$ V. What is $\\frac{dv}{dt}$ at $t=0$?`,a:-A/tau,unit:'V/s',why:`Chain rule: $\\frac{dv}{dt}=-\\frac{${A}}{${tau}}e^{-t/${tau}}$, which is $${fmt(-A/tau)}$ V/s at $t=0$.`}}],
+  icap:['calc',T=>{const C=T.pick([1,10,100]),s=T.pick([100,1000,5000]);const A=C*1e-6*s*1000;return{q:`A $${C}\\,\\mu$F capacitor's voltage rises at $${s}$ V/s. What current flows, in mA?`,a:A,unit:'mA',why:`$i=C\\frac{dv}{dt}=${C}\\times10^{-6}\\cdot${s}$ A $=${fmt(A)}$ mA.`}}],
+  det:['linalg',T=>{const [a,b,c,d]=[0,0,0,0].map(()=>T.int(-5,5));return{q:`Compute $\\det\\begin{pmatrix}${a}&${b}\\\\${c}&${d}\\end{pmatrix}$.`,a:a*d-b*c,why:`$ad-bc=(${a})(${d})-(${b})(${c})=${a*d-b*c}$.`}}],
+  matvec:['linalg',T=>{const [a,b,c,d,x,y]=[0,0,0,0,0,0].map(()=>T.int(-3,3));return{q:`$A=\\begin{pmatrix}${a}&${b}\\\\${c}&${d}\\end{pmatrix}$ and $\\mathbf v=(${x},${y})$. What is the first entry of $A\\mathbf v$?`,a:a*x+b*y,why:`First row times $\\mathbf v$: $(${a})(${x})+(${b})(${y})=${a*x+b*y}$.`}}],
+  solve2:['linalg',T=>{let a,b,c,d;do{a=T.int(1,4);b=T.int(1,4);c=T.int(1,4);d=T.int(-4,-1)}while(a*d-b*c===0);const x=T.int(-4,4),y=T.int(-4,4),e=a*x+b*y,g=c*x+d*y;return{q:`Solve $${co(a)}x+${co(b)}y=${e}$ and $${co(c)}x${d===-1?'-':d}y=${g}$. What is $x$?`,a:x,why:`Cramer's rule: $x=\\frac{${e}\\cdot(${d})-${b}\\cdot${g}}{${a}\\cdot(${d})-${b}\\cdot${c}}=${x}$, with $y=${y}$.`}}],
+  eigtri:['linalg',T=>{let a=T.int(-5,5),d=T.int(-5,5);if(a===d)d=a+2;const b=T.int(-5,5);return{q:`What is the larger eigenvalue of $\\begin{pmatrix}${a}&${b}\\\\0&${d}\\end{pmatrix}$?`,a:Math.max(a,d),why:`For a triangular matrix the eigenvalues are the diagonal entries, $${a}$ and $${d}$.`}}],
+  stable:['ode',T=>{const nz=()=>{let v=0;while(!v)v=T.int(-5,4);return v};const l1=nz(),l2=nz();const s=l1<0&&l2<0;return{q:`$\\dot{\\mathbf x}=A\\mathbf x$ and $A$ has eigenvalues $${l1}$ and $${l2}$. The system is…`,opts:['Stable: it decays to zero','Unstable: it grows'],a:s?0:1,why:s?'Both eigenvalues are negative, so every mode $e^{\\lambda t}$ decays.':'A positive eigenvalue gives a mode $e^{\\lambda t}$ that grows.'}}],
+  tau:['ode',T=>{const R=T.pick([1,2.2,4.7,10,22,47]),C=T.pick([1,10,22,47,100]);return{q:`What is the time constant of $R=${R}\\,\\text{k}\\Omega$ and $C=${C}\\,\\mu\\text{F}$, in ms?`,a:R*C,unit:'ms',why:`$\\tau=RC=${R}\\text{ k}\\Omega\\times${C}\\,\\mu\\text{F}=${fmt(R*C)}$ ms. kΩ times μF gives ms.`}}],
+  pct:['ode',T=>{const k=T.int(1,4),A=100*(1-Math.exp(-k));return{q:`A capacitor charges through a resistor. After $${k}\\tau$, what percent of the final voltage has it reached?`,a:A,tol:0.5,unit:'%',why:`$1-e^{-${k}}\\approx${fmt(A/100)}$, so about $${A.toFixed(1)}\\%$.`}}],
+  heat:['ode',T=>{const n=T.int(1,5),al=T.pick([0.5,1,2]);return{q:`Heat equation on $[0,\\pi]$ with $\\alpha=${al}$. Mode $\\sin(${n}x)$ decays like $e^{-kt}$. What is $k$?`,a:al*n*n,why:`$k=\\alpha n^2=${al}\\cdot${n*n}=${fmt(al*n*n)}$.`}}],
+  ohm:['circ',T=>{const V=T.pick([3,5,9,12,24,48]),R=T.pick([1,2,3,4,6,8,12]);return{q:`$${V}$ V across $${R}\\,\\text{k}\\Omega$. What current flows, in mA?`,a:V/R,unit:'mA',why:`$I=V/R=${V}/${R}\\text{ k}\\Omega=${fmt(V/R)}$ mA.`}}],
+  par:['circ',T=>{const R1=T.pick([1,2,3,4,6,10,12,15]);let R2=T.pick([2,3,4,6,10,12,20]);if(R2===R1)R2=R1*2;const A=R1*R2/(R1+R2);return{q:`$${R1}\\,\\text{k}\\Omega$ in parallel with $${R2}\\,\\text{k}\\Omega$. Total, in kΩ?`,a:A,unit:'kΩ',why:`$\\frac{${R1}\\cdot${R2}}{${R1}+${R2}}=${fmt(A)}$ kΩ.`}}],
+  div:['circ',T=>{const V=T.pick([5,9,12,15,24]),R1=T.int(1,10),R2=T.int(1,10),A=V*R2/(R1+R2);return{q:`Divider: $V_s=${V}$ V, $R_1=${R1}\\,\\text{k}\\Omega$ on top, $R_2=${R2}\\,\\text{k}\\Omega$ below. What is $V_{out}$?`,a:A,unit:'V',why:`$${V}\\cdot\\frac{${R2}}{${R1}+${R2}}=${fmt(A)}$ V.`}}],
+  ecap:['circ',T=>{const C=T.pick([10,47,100,470,1000]),V=T.pick([5,10,12,25]),A=0.5*C*V*V/1000;return{q:`How much energy is stored in $${C}\\,\\mu$F charged to $${V}$ V, in mJ?`,a:A,unit:'mJ',why:`$\\frac12CV^2=\\frac12\\cdot${C}\\times10^{-6}\\cdot${V*V}$ J $=${fmt(A)}$ mJ.`}}],
+  zc:['ac',T=>{const f=T.pick([50,60,100,1000,10000]),C=T.pick([0.1,1,10,100]),A=1/(2*Math.PI*f*C*1e-6);return{q:`What is $|Z_C|$ for $${C}\\,\\mu$F at $${f}$ Hz, in Ω?`,a:A,unit:'Ω',why:`$\\frac{1}{2\\pi fC}=\\frac{1}{2\\pi\\cdot${f}\\cdot${C}\\times10^{-6}}\\approx${fmt(A)}$ Ω.`}}],
+  cmag:['ac',T=>{const [a,b]=T.pick([[3,4],[5,12],[8,15],[6,8],[7,24],[9,12]]);const sa=T.r()<.5?-1:1,sb=T.r()<.5?-1:1;return{q:`What is $|${sa*a}${sb<0?'-':'+'}${b}j|$?`,a:Math.hypot(a,b),why:`$\\sqrt{${a}^2+${b}^2}=${Math.hypot(a,b)}$.`}}],
+  lcf:['ac',T=>{const L=T.pick([1,10,100]),C=T.pick([1,10,100]),A=1/(2*Math.PI*Math.sqrt(L*1e-3*C*1e-9))/1000;return{q:`An LC tank has $L=${L}$ mH and $C=${C}$ nF. What is its resonant frequency, in kHz?`,a:A,unit:'kHz',why:`$f_0=\\frac{1}{2\\pi\\sqrt{LC}}\\approx${fmt(A)}$ kHz.`}}],
+  db:['ac',T=>{const r=T.pick([2,10,100,0.5,0.1,1000,0.01,5]),A=20*Math.log10(r);return{q:`A voltage gain of $${r}$ is how many dB?`,a:A,tol:0.1,unit:'dB',why:`$20\\log_{10}(${r})\\approx${A.toFixed(1)}$ dB.`}}],
+  alias:['sig',T=>{const fs=T.pick([8,10,12,16,20]);let f;do{f=T.int(Math.floor(fs/2)+1,2*fs-1)}while(f%fs===0||(2*f)%fs===0);const m=Math.round(f/fs),A=Math.abs(f-m*fs);return{q:`A $${f}$ kHz tone is sampled at $${fs}$ kHz. At what frequency does it appear, in kHz?`,a:A,unit:'kHz',why:`It's above $f_s/2=${fs/2}$ kHz, so it aliases to $|${f}-${m*fs}|=${A}$ kHz.`}}],
+  harm:['sig',T=>{const n=T.pick([3,5,7,9]);return{q:`In a square wave, what is the amplitude of harmonic ${n} as a fraction of the fundamental?`,a:1/n,tol:0.004,why:`Odd harmonic $n$ has amplitude $\\frac1n$, so $\\frac1{${n}}$.`}}],
+  bin:['logic',T=>{const n=T.int(9,255),b=n.toString(2);return{q:`What is $${b}_2$ in decimal?`,a:n,why:`Add the powers of two where the bits are 1: $${n}$.`}}],
+  gate:['logic',T=>{const A=T.int(0,1),B=T.int(0,1),g=T.pick(['AND','OR','XOR','NAND','NOR']);const o={AND:A&B,OR:A|B,XOR:A^B,NAND:1-(A&B),NOR:1-(A|B)}[g];return{q:`A ${g} gate gets $A=${A}$ and $B=${B}$. What is the output?`,opts:['0','1'],a:o,why:`${g} of ${A} and ${B} is ${o}.`}}],
+  pctl:['ctrl',T=>{const K=T.int(1,19),A=K/(1+K);return{q:`A unit step drives a first-order plant under proportional control with $K=${K}$. Where does the output settle?`,a:A,tol:0.005,why:`$\\frac{K}{1+K}=\\frac{${K}}{${K+1}}\\approx${fmt(A)}$.`}}]
+};
+
+/* ---------- answer parser ---------- */
+function evalx(src){
+  const s=String(src).toLowerCase().replace(/\s+/g,'').replace(/π/g,'pi').replace(/[×·]/g,'*').replace(/[−–]/g,'-').replace(/,/g,'.').replace(/√/g,'sqrt');
+  let i=0;const F={sqrt:Math.sqrt,sin:Math.sin,cos:Math.cos,tan:Math.tan,ln:Math.log,log:Math.log10,exp:Math.exp,abs:Math.abs};
+  const E=()=>{let v=Tm();while(s[i]==='+'||s[i]==='-'){const o=s[i++];const t=Tm();v=o==='+'?v+t:v-t}return v};
+  const Tm=()=>{let v=U();for(;;){if(s[i]==='*'){i++;v*=U()}else if(s[i]==='/'){i++;v/=U()}else if(s[i]==='('||/[a-z0-9.]/.test(s[i]||''))v*=Pw();else return v}};
+  const U=()=>{if(s[i]==='-'){i++;return -U()}if(s[i]==='+'){i++;return U()}return Pw()};
+  const Pw=()=>{const b=A();if(s[i]==='^'){i++;return b**U()}return b};
+  const A=()=>{
+    if(s[i]==='('){i++;const v=E();if(s[i]!==')')throw 0;i++;return v}
+    const n=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i));if(n){i+=n[0].length;return +n[0]}
+    const w=/^[a-z]+/.exec(s.slice(i));if(w){const k=w[0];i+=k.length;if(k==='pi')return Math.PI;if(k==='e')return Math.E;if(F[k])return F[k](A());throw 0}
+    throw 0};
+  try{if(!s)return NaN;const v=E();return i===s.length?v:NaN}catch(e){return NaN}
+}
+
+/* ---------- plotting + widgets ---------- */
+function nice(span){const p=10**Math.floor(Math.log10(span/5));for(const m of[1,2,2.5,5,10])if(span/(m*p)<=6)return m*p;return 10*p}
+function frame(W,H,x0,x1,y0,y1,o){
+  const m={l:o.l??42,r:16,t:14,b:o.b??30},pw_=W-m.l-m.r,ph=H-m.t-m.b;
+  const X=x=>m.l+(x-x0)/(x1-x0)*pw_,Y=y=>H-m.b-(y-y0)/(y1-y0)*ph;
+  let g='';const sx=(o.sx||nice(x1-x0))*(W<520?2:1),sy=o.sy||nice(y1-y0);
+  for(let x=Math.ceil(x0/sx-1e-9)*sx;x<=x1+1e-9;x+=sx)g+=`<line class="gr" x1="${X(x)}" x2="${X(x)}" y1="${m.t}" y2="${H-m.b}"/><text x="${X(x)}" y="${H-m.b+19}" text-anchor="middle">${o.fx?o.fx(x):fmt(x)}</text>`;
+  for(let y=Math.ceil(y0/sy-1e-9)*sy;y<=y1+1e-9;y+=sy)g+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${m.l-7}" y="${Y(y)+4}" text-anchor="end">${o.fy?o.fy(y):fmt(y)}</text>`;
+  if(y0<0&&y1>0)g+=`<line class="ax" x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  if(x0<0&&x1>0)g+=`<line class="ax" x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}"/>`;
+  if(o.xl)g+=`<text x="${W-m.r}" y="${H-m.b-8}" text-anchor="end">${o.xl}</text>`;
+  const fn=(f,cls,a=x0,b=x1,n=260)=>{let d='';for(let k=0;k<=n;k++){const x=a+(b-a)*k/n;let y=f(x);if(!isFinite(y))continue;y=Math.max(y0-(y1-y0),Math.min(y1+(y1-y0),y));d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}return`<path class="${cls}" d="${d}"/>`};
+  const clip=s=>`<clipPath id="${o.id}c"><rect x="${m.l}" y="${m.t-4}" width="${pw_}" height="${ph+8}"/></clipPath><g clip-path="url(#${o.id}c)">${s}</g>`;
+  return{X,Y,g,fn,clip,m};
+}
+function arrow(x1,y1,x2,y2,cls){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(12,L*.4);const p=(d,s)=>`${(x2-h*Math.cos(a)+s*h*.5*Math.cos(a+Math.PI/2)).toFixed(1)},${(y2-h*Math.sin(a)+s*h*.5*Math.sin(a+Math.PI/2)).toFixed(1)}`;const st=cls==='fa'?'var(--acc)':'var(--blue)';return`<line x1="${x1}" y1="${y1}" x2="${x2-h*.8*Math.cos(a)}" y2="${y2-h*.8*Math.sin(a)}" stroke="${st}" stroke-width="3.5" stroke-linecap="round"/><polygon class="${cls}" points="${x2},${y2} ${p(0,1)} ${p(0,-1)}"/>`}
+function zz(x,y1,y2){const L=y2-y1,lead=L*.22,seg=(L-2*lead)/6;let d=`M${x} ${y1}V${y1+lead}`;for(let k=0;k<6;k++)d+=`L${x+(k%2?-9:9)} ${y1+lead+seg*(k+.5)}`;return d+`L${x} ${y2-lead}V${y2}`}
+const deg=d=>d*Math.PI/180;
+
+const WID={
+  tangent:{s:[['a','Point x',-2,2,0.5,0.1,v=>v.toFixed(1)]],
+    draw(v,W,H,id){const P=frame(W,H,-2.5,2.5,-1,5,{id}),a=v.a,s=2*a,fa=a*a;return P.g+P.clip(P.fn(x=>x*x,'c2')+P.fn(x=>fa+s*(x-a),'c1'))+`<circle cx="${P.X(a)}" cy="${P.Y(fa)}" r="7" class="pt"/><text class="lab" x="${P.X(2.05)}" y="${P.Y(4.2)}" text-anchor="end">f(x) = x²</text>`},
+    read:v=>`Slope at $x=${v.a.toFixed(1)}$ is $${(2*v.a).toFixed(2)}$`},
+  riemann:{s:[['n','Rectangles n',1,40,6,1]],
+    draw(v,W,H,id){const P=frame(W,H,0,3.2,0,10,{id}),n=v.n,dx=3/n;let r='';for(let k=0;k<n;k++){const x=k*dx,h=x*x;r+=`<rect class="rect" x="${P.X(x)}" y="${P.Y(h)}" width="${P.X(x+dx)-P.X(x)}" height="${P.Y(0)-P.Y(h)}"/>`}return P.g+P.clip(r+P.fn(x=>x*x,'c2',0,3.2))},
+    read:v=>{let s=0;const dx=3/v.n;for(let k=0;k<v.n;k++)s+=(k*dx)**2*dx;return`Left sum with $n=${v.n}$: $${s.toFixed(3)}$`}},
+  taylor:{s:[['N','Terms',1,8,1,1]],
+    draw(v,W,H,id){const P=frame(W,H,-7,7,-2,2,{id,sx:2,sy:1});const T=x=>{let s=0,t=x;for(let k=0;k<v.N;k++){s+=t;t*=-x*x/((2*k+2)*(2*k+3))}return s};return P.g+P.clip(P.fn(Math.sin,'c2',-7,7,400)+P.fn(T,'c1',-7,7,400))},
+    read:v=>`Degree $${2*v.N-1}$ polynomial (orange) against $\\sin x$ (blue)`},
+  matrix:{s:[['a','a',-2,2,1.5,0.1,fmt],['b','b',-2,2,0.5,0.1,fmt],['c','c',-2,2,0,0.1,fmt],['d','d',-2,2,1,0.1,fmt]],
+    draw(v,W,H){const sc=Math.min(W,H)/7.5,cx=W/2,cy=H/2,T=(x,y)=>[cx+sc*(v.a*x+v.b*y),cy-sc*(v.c*x+v.d*y)];let g=`<line class="ax" x1="0" x2="${W}" y1="${cy}" y2="${cy}"/><line class="ax" x1="${cx}" x2="${cx}" y1="0" y2="${H}"/>`;
+      for(let k=-6;k<=6;k++){const[a1,b1]=T(k,-6),[a2,b2]=T(k,6),[c1,d1]=T(-6,k),[c2,d2]=T(6,k);g+=`<line class="gr" x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}"/><line class="gr" x1="${c1}" y1="${d1}" x2="${c2}" y2="${d2}"/>`}
+      const det=v.a*v.d-v.b*v.c,q=[T(0,0),T(1,0),T(1,1),T(0,1)].map(p=>p.join(',')).join(' ');const[ix,iy]=T(1,0),[jx,jy]=T(0,1);
+      return g+`<polygon class="area ${det<0?'neg':''}" points="${q}"/>`+arrow(cx,cy,ix,iy,'fa')+arrow(cx,cy,jx,jy,'fb2')},
+    read:v=>{const d=v.a*v.d-v.b*v.c;return`$A=\\begin{pmatrix}${fmt(v.a)}&${fmt(v.b)}\\\\${fmt(v.c)}&${fmt(v.d)}\\end{pmatrix}$, $\\det A=${fmt(d)}$${Math.abs(d)<1e-9?': squashed flat':d<0?': flipped':''}`}},
+  eigen:{s:[['th','Angle of v',0,180,15,1,v=>v+'°']],
+    draw(v,W,H){const sc=Math.min(W,H)/7.5,cx=W/2,cy=H/2,c=Math.cos(deg(v.th)),s=Math.sin(deg(v.th)),ax=2*c+s,ay=c+2*s;const P=(x,y)=>[cx+sc*x,cy-sc*y];const[vx,vy]=P(c,s),[px,py]=P(ax,ay),[l1,l2]=P(-3.6*c,-3.6*s),[l3,l4]=P(3.6*c,3.6*s);
+      return`<line class="ax" x1="0" x2="${W}" y1="${cy}" y2="${cy}"/><line class="ax" x1="${cx}" x2="${cx}" y1="0" y2="${H}"/><circle class="c4" cx="${cx}" cy="${cy}" r="${sc}"/><line class="c3" x1="${l1}" y1="${l2}" x2="${l3}" y2="${l4}"/>`+arrow(cx,cy,px,py,'fa')+arrow(cx,cy,vx,vy,'fb2')+`<text class="lab" x="${px+8}" y="${py-6}">Av</text><text class="lab" x="${vx+8}" y="${vy+16}">v</text>`},
+    read:v=>{const c=Math.cos(deg(v.th)),s=Math.sin(deg(v.th)),ax=2*c+s,ay=c+2*s,cr=c*ay-s*ax,dt=c*ax+s*ay,ang=Math.abs(Math.atan2(cr,dt))*180/Math.PI;return ang<1.5?`Lined up: $A\\mathbf v=${fmt(dt)}\\,\\mathbf v$`:`Angle between $\\mathbf v$ and $A\\mathbf v$: $${ang.toFixed(1)}°$`}},
+  rc:{s:[['R','R (kΩ)',1,100,10,1],['C','C (μF)',1,100,100,1]],
+    draw(v,W,H,id){const tau=v.R*v.C/1000,P=frame(W,H,0,5,0,5.6,{id,xl:'t (s)'});const f=t=>5*(1-Math.exp(-t/tau));let g=P.g+P.clip(`<line class="c3" x1="${P.X(0)}" x2="${P.X(5)}" y1="${P.Y(5)}" y2="${P.Y(5)}"/>`+P.fn(f,'c1',0,5));if(tau<=5)g+=`<line class="c3" x1="${P.X(tau)}" x2="${P.X(tau)}" y1="${P.Y(0)}" y2="${P.Y(f(tau))}"/><circle class="pt" cx="${P.X(tau)}" cy="${P.Y(f(tau))}" r="6"/><text class="lab" x="${P.X(tau)+10}" y="${P.Y(f(tau))+18}">t = τ, 63%</text>`;return g},
+    read:v=>`$\\tau=RC=${fmt(v.R*v.C/1000)}$ s`},
+  rlc:{s:[['z','Damping ζ',0.05,2,0.2,0.05,v=>v.toFixed(2)]],
+    draw(v,W,H,id){const z=v.z,P=frame(W,H,0,20,0,1.9,{id,xl:'t'});let f;if(Math.abs(z-1)<1e-6)f=t=>1-(1+t)*Math.exp(-t);else if(z<1){const w=Math.sqrt(1-z*z);f=t=>1-Math.exp(-z*t)*(Math.cos(w*t)+z/w*Math.sin(w*t))}else{const r=Math.sqrt(z*z-1),s1=-z+r,s2=-z-r;f=t=>1+(s2*Math.exp(s1*t)-s1*Math.exp(s2*t))/(s1-s2)}return P.g+P.clip(`<line class="c3" x1="${P.X(0)}" x2="${P.X(20)}" y1="${P.Y(1)}" y2="${P.Y(1)}"/>`+P.fn(f,'c1',0,20,400))},
+    read:v=>v.z<0.999?`Underdamped: overshoot $${(100*Math.exp(-v.z*Math.PI/Math.sqrt(1-v.z*v.z))).toFixed(1)}\\%$`:v.z<1.001?'Critically damped: fastest with no overshoot':'Overdamped: no overshoot, slower rise'},
+  heat:{s:[['t','Time t',0,1,0,0.005,v=>v.toFixed(3)]],
+    draw(v,W,H,id){const P=frame(W,H,0,Math.PI,-0.1,1.25,{id,sx:Math.PI/4,fx:x=>['0','π/4','π/2','3π/4','π'][Math.round(x/(Math.PI/4))]||'',xl:'x'});const b=[];for(let n=1;n<=120;n++)b[n]=2/(n*Math.PI)*(Math.cos(n*Math.PI/3)-Math.cos(2*n*Math.PI/3));
+      const u=x=>{let s=0;for(let n=1;n<=120;n++){const e=Math.exp(-n*n*v.t);if(e<1e-7)break;s+=b[n]*e*Math.sin(n*x)}return s};
+      let rod='';const N=48,w=(P.X(Math.PI)-P.X(0))/N;for(let k=0;k<N;k++){const T=Math.max(0,Math.min(1,u((k+.5)/N*Math.PI)));rod+=`<rect x="${P.X(0)+k*w}" y="${P.m.t}" width="${w+.6}" height="12" fill="rgb(${Math.round(60+195*T)},${Math.round(70+130*T*T)},${Math.round(90-60*T)})"/>`}
+      const init=`<path class="c3" d="M${P.X(0)} ${P.Y(0)}H${P.X(Math.PI/3)}V${P.Y(1)}H${P.X(2*Math.PI/3)}V${P.Y(0)}H${P.X(Math.PI)}"/>`;
+      return P.g+P.clip(init+P.fn(u,'c1',0,Math.PI,300))+rod},
+    read:v=>{let m=0;const b=n=>2/(n*Math.PI)*(Math.cos(n*Math.PI/3)-Math.cos(2*n*Math.PI/3));let s=0;for(let n=1;n<=120;n++)s+=b(n)*Math.exp(-n*n*v.t)*Math.sin(n*Math.PI/2);m=s;return`Temperature at the centre: $${Math.max(0,m).toFixed(3)}$. The bar on top is the rod.`}},
+  divider:{s:[['V','Vs (V)',1,24,12,1],['R1','R1 (kΩ)',0.5,10,2,0.5],['R2','R2 (kΩ)',0.5,10,1,0.5]],
+    draw(v,W,H){const vo=v.V*v.R2/(v.R1+v.R2),xl=Math.max(40,W*.12),xr=Math.min(W*.42,xl+190),yt=26,yb=H-34,ym=yt+(yb-yt)*v.R1/(v.R1+v.R2)*0.6+(yb-yt)*0.2,yc=(yt+yb)/2;
+      let g=`<path class="wire" d="M${xl} ${yc-14}V${yt}H${xr}"/><path class="wire" d="M${xl} ${yc+14}V${yb}H${xr}"/><line class="wire" x1="${xl-16}" x2="${xl+16}" y1="${yc-8}" y2="${yc-8}"/><line class="wire" x1="${xl-9}" x2="${xl+9}" y1="${yc+8}" y2="${yc+8}" style="stroke-width:4"/><text class="lab" x="${xl+22}" y="${yc+5}">${v.V} V</text>`;
+      g+=`<path class="wire" d="${zz(xr,yt,ym)}" style="stroke:var(--acc)"/><path class="wire" d="${zz(xr,ym,yb)}" style="stroke:var(--blue)"/><text class="lab" x="${xr+16}" y="${(yt+ym)/2+4}">R1 ${fmt(v.R1)}k</text><text class="lab" x="${xr+16}" y="${(ym+yb)/2+4}">R2 ${fmt(v.R2)}k</text>`;
+      const xo=Math.min(W-30,xr+Math.max(110,W*.2));g+=`<path class="wire" d="M${xr} ${ym}H${xo}"/><circle cx="${xr}" cy="${ym}" r="4.5" fill="var(--ink)"/><circle cx="${xo}" cy="${ym}" r="6" fill="var(--soft)" stroke="var(--ink)" stroke-width="2.2"/><path class="wire" d="M${xr-12} ${yb+8}h24M${xr-7} ${yb+14}h14M${xr-2} ${yb+20}h4"/><path class="wire" d="M${xr} ${yb}v8"/>`;
+      g+=`<text class="big" x="${xo}" y="${ym-16}" text-anchor="end">${vo.toFixed(2)} V</text>`;
+      return g},
+    read:v=>`$V_{out}=${v.V}\\cdot\\frac{${fmt(v.R2)}}{${fmt(v.R1)}+${fmt(v.R2)}}=${(v.V*v.R2/(v.R1+v.R2)).toFixed(2)}$ V, current $${(v.V/(v.R1+v.R2)).toFixed(2)}$ mA`},
+  phasor:{s:[['w','ωt',0,720,60,1,v=>v+'°'],['p','Phase φ',-90,90,0,5,v=>v+'°']],
+    draw(v,W,H){const R=Math.max(30,Math.min(H/2-24,W*.17)),cx=R+18,cy=H/2,th=deg(v.w+v.p),tx=cx+R*Math.cos(th),ty=cy-R*Math.sin(th),x0=cx+R+30,x1=W-12,X=a=>x0+(a/720)*(x1-x0);
+      let d='',d2='';for(let a=0;a<=720;a+=4){const y=cy-R*Math.sin(deg(a+v.p));(a<=v.w?(d+=(d?'L':'M')+X(a).toFixed(1)+' '+y.toFixed(1)):0);d2+=(d2?'L':'M')+X(a).toFixed(1)+' '+y.toFixed(1)}
+      return`<line class="ax" x1="${cx-R-10}" x2="${x1}" y1="${cy}" y2="${cy}"/><line class="ax" x1="${cx}" x2="${cx}" y1="${cy-R-10}" y2="${cy+R+10}"/><circle class="c4" cx="${cx}" cy="${cy}" r="${R}"/><path class="c4" d="${d2}"/><path class="c1" d="${d}"/><line class="c3" x1="${tx}" y1="${ty}" x2="${X(v.w)}" y2="${ty}"/>`+arrow(cx,cy,tx,ty,'fb2')+`<circle class="pt" cx="${X(v.w)}" cy="${ty}" r="6"/>`+[0,180,360,540,720].map(a=>`<text x="${X(a)}" y="${cy+R+24}" text-anchor="middle">${a}°</text>`).join('')},
+    read:v=>`$\\sin(${v.w}°${v.p<0?'-':'+'}${Math.abs(v.p)}°)=${Math.sin(deg(v.w+v.p)).toFixed(3)}$: the arrow's height is the wave's value`},
+  complex:{s:[['r','Length r',0,3,2,0.1,v=>v.toFixed(1)],['th','Angle θ',-180,180,40,5,v=>v+'°']],
+    draw(v,W,H){const sc=Math.min(W,H)/8,cx=W/2,cy=H/2,a=v.r*Math.cos(deg(v.th)),b=v.r*Math.sin(deg(v.th)),P=(x,y)=>[cx+sc*x,cy-sc*y],[zx,zy]=P(a,b),[jx,jy]=P(-b,a);let g='';for(let k=-4;k<=4;k++){if(!k)continue;const[gx]=P(k,0),[,gy]=P(0,k);g+=`<line class="gr" x1="${gx}" x2="${gx}" y1="0" y2="${H}"/><line class="gr" x1="0" x2="${W}" y1="${gy}" y2="${gy}"/>`}
+      return g+`<line class="ax" x1="0" x2="${W}" y1="${cy}" y2="${cy}"/><line class="ax" x1="${cx}" x2="${cx}" y1="0" y2="${H}"/><text x="${W-8}" y="${cy-8}" text-anchor="end">Re</text><text x="${cx+8}" y="16">Im</text><line class="c3" x1="${zx}" y1="${zy}" x2="${zx}" y2="${cy}"/><line class="c3" x1="${zx}" y1="${zy}" x2="${cx}" y2="${zy}"/><line x1="${cx}" y1="${cy}" x2="${jx}" y2="${jy}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 5"/><text class="lab" x="${jx+8}" y="${jy-6}">jz</text>`+arrow(cx,cy,zx,zy,'fa')+`<text class="lab" x="${zx+8}" y="${zy-8}">z</text>`},
+    read:v=>{const a=v.r*Math.cos(deg(v.th)),b=v.r*Math.sin(deg(v.th));return`$z=${a.toFixed(2)}${b<0?'-':'+'}${Math.abs(b).toFixed(2)}j=${v.r.toFixed(1)}\\angle${v.th}°$`}},
+  bode:{s:[['lf','Cutoff fc',0.5,4.5,2.2,0.05,v=>hz(10**v)]],
+    draw(v,W,H,id){const fc=10**v.lf,P=frame(W,H,0,5,-60,6,{id,sx:1,sy:20,fx:x=>['1','10','100','1k','10k','100k'][Math.round(x)]||'',fy:y=>y+' dB',l:54,xl:'f (Hz)'});const g=lf=>-10*Math.log10(1+(10**lf/fc)**2);return P.g+P.clip(P.fn(lf=>lf<v.lf?0:-20*(lf-v.lf),'c4',0,5)+P.fn(g,'c1',0,5,300)+`<line class="c3" x1="${P.X(v.lf)}" x2="${P.X(v.lf)}" y1="${P.Y(6)}" y2="${P.Y(-60)}"/>`)+`<circle class="pt" cx="${P.X(v.lf)}" cy="${P.Y(-3.01)}" r="6"/><text class="lab" x="${P.X(v.lf)+10}" y="${P.Y(-3)+20}">−3 dB</text>`},
+    read:v=>{const fc=10**v.lf,g=-10*Math.log10(1+(1000/fc)**2);return`$f_c=$ ${hz(fc)}. Gain at 1 kHz: $${g.toFixed(1)}$ dB`}},
+  fourier:{s:[['N','Harmonics',1,30,3,1]],
+    draw(v,W,H,id){const P=frame(W,H,0,4*Math.PI,-1.5,1.5,{id,sx:Math.PI,sy:0.5,fx:x=>{const k=Math.round(x/Math.PI);return k===0?'0':k===1?'π':k+'π'},xl:'t'});const f=t=>{let s=0;for(let k=0;k<v.N;k++){const n=2*k+1;s+=Math.sin(n*t)/n}return 4/Math.PI*s};return P.g+P.clip(P.fn(t=>Math.sin(t)>=0?1:-1,'c3',0,4*Math.PI,800)+P.fn(f,'c1',0,4*Math.PI,900))},
+    read:v=>`Sum of the first ${v.N} odd harmonic${v.N>1?'s':''}: $1,3,\\dots,${2*v.N-1}$`},
+  alias:{s:[['f','Signal (Hz)',1,20,7,0.5,v=>v+' Hz'],['fs','Sample rate (Hz)',2,40,10,1,v=>v+' Hz']],
+    draw(v,W,H,id){const P=frame(W,H,0,1,-1.3,1.3,{id,sy:1,xl:'t (s)'}),m=Math.round(v.f/v.fs),fa=v.f-m*v.fs;let d='';for(let k=0;k*1/v.fs<=1+1e-9;k++){const t=k/v.fs;d+=`<circle class="ptb" cx="${P.X(t)}" cy="${P.Y(Math.sin(2*Math.PI*v.f*t))}" r="5"/>`}return P.g+P.clip(P.fn(t=>Math.sin(2*Math.PI*v.f*t),'c4',0,1,1200)+P.fn(t=>Math.sin(2*Math.PI*fa*t),'c1',0,1,600)+d)},
+    read:v=>{const fa=Math.abs(v.f-Math.round(v.f/v.fs)*v.fs);return v.f<v.fs/2?`Below Nyquist ($f_s/2=${fmt(v.fs/2)}$ Hz): the samples trace the true ${fmt(v.f)} Hz wave`:`Above Nyquist: the samples look like a $${fmt(fa)}$ Hz wave`}},
+  pcontrol:{s:[['K','Gain K',0,20,2,0.5,v=>v.toFixed(1)]],
+    draw(v,W,H,id){const K=v.K,P=frame(W,H,0,3,0,1.2,{id,sy:0.2,xl:'t (τ)'}),yf=K/(1+K);return P.g+P.clip(`<line class="c3" x1="${P.X(0)}" x2="${P.X(3)}" y1="${P.Y(1)}" y2="${P.Y(1)}"/><line class="c4" x1="${P.X(0)}" x2="${P.X(3)}" y1="${P.Y(yf)}" y2="${P.Y(yf)}"/>`+P.fn(t=>yf*(1-Math.exp(-(1+K)*t)),'c1',0,3))+`<text class="lab" x="${P.X(3)}" y="${P.Y(1)-8}" text-anchor="end">target</text>`},
+    read:v=>`Settles at $${(v.K/(1+v.K)).toFixed(3)}$, an error of $${(100/(1+v.K)).toFixed(1)}\\%$`},
+  logic:{custom(host){let A=0,B=1;const draw=()=>{host.innerHTML=`<div class="lg"><div class="ins">${[['A',A],['B',B]].map(([k,x])=>`<button class="tog ${x?'on':''}" data-k="${k}" aria-pressed="${!!x}">${k} = ${x}</button>`).join('')}</div><div class="gates">${[['AND',A&B],['OR',A|B],['XOR',A^B],['NAND',1-(A&B)],['NOR',1-(A|B)],['NOT A',1-A]].map(([n,o])=>`<div class="gate ${o?'on':''}"><span>${n}</span><b>${o}</b><i></i></div>`).join('')}</div></div>`;host.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{if(b.dataset.k==='A')A^=1;else B^=1;draw()})};draw()}}
+};
+function hz(f){return f>=1000?`${+(f/1000).toPrecision(3)} kHz`:`${+f.toPrecision(3)} Hz`}
+let uid=0;const observers=[];
+function mount(host,name){
+  const w=WID[name];if(!w)return;if(w.custom){w.custom(host);return}
+  const id='w'+(++uid),v={};w.s.forEach(s=>v[s[0]]=s[4]);
+  host.innerHTML=`<div class="fig"><svg role="img" aria-label="Interactive plot"></svg></div><div class="ctl">${w.s.map(s=>`<label><span>${esc(s[1])}</span><input type="range" id="${id}-${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[5]}" value="${s[4]}" data-k="${s[0]}"><output></output></label>`).join('')}</div><p class="read"></p>`;
+  const svg=host.querySelector('svg'),rd=host.querySelector('.read'),outs=host.querySelectorAll('output');
+  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=w.draw(v,W,H,id);rd.innerHTML=tex(w.read(v));w.s.forEach((s,i)=>outs[i].textContent=s[6]?s[6](v[s[0]]):v[s[0]])};
+  host.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{v[inp.dataset.k]=+inp.value;draw()});
+  const ro=new ResizeObserver(draw);ro.observe(svg);observers.push(ro);draw();
+}
+function unmountAll(){while(observers.length)observers.pop().disconnect()}
+
+/* ---------- state ---------- */
+const KEY='daily-circuit-v1';
+const blank=()=>({v:1,t:0,done:{},days:{},daily:{},review:[],focus:null});
+let S=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===1)return Object.assign(blank(),d)}catch(e){}return blank()})();
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date());
+const dayOff=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+function streak(){let n=0,i=S.days[today()]?.n?0:1;while(S.days[ymd(dayOff(i))]?.n){n++;i++}return n}
+const totalXP=()=>Object.values(S.days).reduce((a,d)=>a+(d.xp||0),0);
+function merge(a,b){const m=blank();m.done={...a.done,...b.done};m.daily={...a.daily,...b.daily};
+  for(const k of new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])){const x=a.days?.[k]||{xp:0,n:0},y=b.days?.[k]||{xp:0,n:0};m.days[k]=x.xp>=y.xp?x:y}
+  const nw=(a.t||0)>=(b.t||0)?a:b;m.review=nw.review||[];m.focus=nw.focus??null;m.t=Math.max(a.t||0,b.t||0);return m}
+let ref=null,saving=false,again=false,cloud='This device only';
+function sync(){if(!ref)return;if(saving){again=true;return}saving=true;ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{}).finally(()=>{saving=false;if(again){again=false;sync()}})}
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sync()}
+function addXP(x,session){const k=today(),d=S.days[k]||(S.days[k]={xp:0,n:0});d.xp+=x;if(session)d.n++;save()}
+const sameItem=(a,b)=>a.k===b.k&&(a.k==='g'?a.g===b.g&&a.seed===b.seed:a.l===b.l&&a.s===b.s);
+function addReview(it){if(!it||S.review.some(r=>sameItem(r,it)))return;S.review.push(it);if(S.review.length>40)S.review.shift();save()}
+function dropReview(it){if(!it)return;const n=S.review.length;S.review=S.review.filter(r=>!sameItem(r,it));if(S.review.length!==n)save()}
+async function cloudInit(tries=0){
+  try{
+    if(!window.claude?.use)return;
+    const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const r=db.collection('data/users/'+id).doc('progress');
+    const snap=await Promise.race([r.get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);
+    if(snap.metadata?.fromCache){if(tries<3)setTimeout(()=>cloudInit(tries+1),5000);return}
+    const before=JSON.stringify(S);
+    if(snap.exists){S=merge(S,Object.assign(blank(),JSON.parse(JSON.stringify(snap.data()))));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+    ref=r;cloud='Saved to your account';
+    if(!snap.exists?S.t:JSON.stringify(S)!==JSON.stringify(Object.assign(blank(),snap.data())))sync();
+    if(!run&&JSON.stringify(S)!==before)renderHome();else{const el=document.getElementById('sync');if(el)el.textContent=cloud}
+  }catch(e){if(tries<2)setTimeout(()=>cloudInit(tries+1),8000)}
+}
+
+/* ---------- sessions ---------- */
+function nextLesson(){const fi=COURSES.findIndex(c=>c.id===S.focus);const seq=fi>0?[...COURSES.slice(fi),...COURSES.slice(0,fi)]:COURSES;for(const c of seq)for(const l of c.ls)if(!S.done[l.id])return l;return null}
+function dailyItems(key,withReview){
+  const T=tools(rng('d'+key)),pool=Object.keys(G),out=[],used=new Set();
+  if(withReview)for(const r of S.review.slice(0,2)){out.push(r);used.add(r.k==='g'?G[r.g]?.[0]:LES[r.l]?.c.id)}
+  while(out.length<5&&pool.length){const id=pool.splice(Math.floor(T.r()*pool.length),1)[0];if(used.has(G[id][0]))continue;used.add(G[id][0]);out.push({k:'g',g:id,seed:key+'-'+id})}
+  return out;
+}
+function stepOf(it){
+  if(it.k==='g'){const g=G[it.g];if(!g)return null;const p=g[1](tools(rng(it.seed)));return{t:p.opts?'mc':'num',...p,c:g[0],item:it}}
+  const l=LES[it.l],s=l&&l.steps[it.s];return s&&s.t!=='learn'?{...s,c:l.c.id,item:it,from:l.title}:null;
+}
+let run=null;
+function startLesson(id){const l=LES[id];if(!l)return;S.focus=l.c.id;run={kind:'lesson',id,i:0,steps:l.steps.map((s,k)=>({...s,c:l.c.id,item:s.t==='learn'?null:{k:'l',l:id,s:k}})),first:0,total:0,xp:0};begin()}
+function startDaily(){const k=today(),official=!S.daily[k];const key=official?k:k+'-x'+(S.days[k]?.extra||0);if(!official){const d=S.days[k]||(S.days[k]={xp:0,n:0});d.extra=(d.extra||0)+1}
+  const items=dailyItems(key,official);run={kind:official?'daily':'extra',items,i:0,steps:items.map(stepOf).filter(Boolean),first:0,total:0,xp:0};begin()}
+function begin(){run.tries=0;run.state=run.steps[run.i]?.t==='learn'?'learn':'ask';run.sel=null;run.input='';run.wrong=[];renderPlayer()}
+
+function renderPlayer(){
+  unmountAll();const st=run.steps[run.i],c=CBY[st.c];
+  const label=run.kind==='lesson'?LES[run.id].title:st.from?'Review: '+st.from:run.kind==='daily'?'Daily 5':'Practice';
+  let body='';
+  if(st.t==='learn')body=st.p.map(p=>`<p>${tex(p)}</p>`).join('')+(st.w?`<div class="wid" data-w="${st.w}"></div>`:'');
+  else{
+    body=`<p class="q">${tex(st.q)}</p>`+(st.w?`<div class="wid" data-w="${st.w}"></div>`:'');
+    if(st.t==='mc')body+=`<div class="opts" role="group">${st.opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-pressed="false"><kbd>${k+1}</kbd><span>${tex(o)}</span></button>`).join('')}</div>`;
+    else body+=`<div class="numrow"><input id="ans" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer">${st.unit?`<span class="unit">${esc(st.unit)}</span>`:''}</div><p class="hint">Fractions, pi and sqrt() work, like 1/3, 2pi or sqrt(2).</p>`;
+  }
+  app.innerHTML=`<div class="pl"><div class="pbar"><button class="x" id="quit" aria-label="Close and go home">×</button><div class="segs">${run.steps.map((_,k)=>`<i class="${k<run.i?'on':k===run.i?'cur':''}"></i>`).join('')}</div><span class="pxp">+${run.xp} XP</span></div>
+  <div class="stage" id="stage"><article class="card"><div class="tag"><span class="dot" style="background:${c.col}"></span>${esc(c.name)}, ${esc(label)}</div>${body}</article></div><div class="foot" id="foot"></div></div>`;
+  app.querySelectorAll('.wid').forEach(h=>mount(h,h.dataset.w));
+  document.getElementById('quit').onclick=()=>{run=null;renderHome()};
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(run.state!=='ask')return;run.sel=+b.dataset.k;app.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));renderFoot()});
+  const inp=document.getElementById('ans');if(inp){inp.oninput=()=>{run.input=inp.value;renderFoot()};if(matchMedia('(hover:hover)').matches)inp.focus()}
+  document.getElementById('stage').scrollTop=0;
+  renderFoot();
+}
+function answerText(st){if(st.t==='mc')return tex(st.opts[st.a]);const v=typeof st.a==='number'?st.a:evalx(st.a);return esc(fmt(v))+(st.unit?' '+esc(st.unit):'')}
+function renderFoot(msg){
+  const st=run.steps[run.i],f=document.getElementById('foot');f.className='foot';let h='';
+  const last=run.i===run.steps.length-1;
+  if(run.state==='learn')h=`<div class="fb"></div><div class="btns"><button class="btn" id="b1">${last?'Finish':'Continue'}</button></div>`;
+  else if(run.state==='ask'){const ready=st.t==='mc'?run.sel!==null:run.input.trim()!=='';h=`<div class="fb">${msg?esc(msg):''}</div><div class="btns"><button class="btn" id="b1" ${ready?'':'disabled'}>Check</button></div>`}
+  else if(run.state==='ok'){f.classList.add('ok');h=`<div class="fb"><b>${run.tries===1?'Correct':'Got it'}</b>${tex(st.why)}</div><div class="btns"><button class="btn" id="b1">${last?'Finish':'Continue'}</button></div>`}
+  else if(run.state==='bad'){f.classList.add('bad');h=`<div class="fb"><b>Not quite</b>Have another go, or see the answer.</div><div class="btns"><button class="btn2" id="b2">Show answer</button><button class="btn" id="b1">Try again</button></div>`}
+  else{f.classList.add('bad');h=`<div class="fb"><b>Answer: ${answerText(st)}</b>${tex(st.why)}</div><div class="btns"><button class="btn" id="b1">${last?'Finish':'Continue'}</button></div>`}
+  f.innerHTML=`<div class="footin">${h}</div>`;
+  const b1=document.getElementById('b1'),b2=document.getElementById('b2');
+  b1.onclick=()=>{if(run.state==='ask')check();else if(run.state==='bad'){run.state='ask';run.sel=null;app.querySelectorAll('.opt').forEach(o=>{o.setAttribute('aria-pressed','false')});const i=document.getElementById('ans');if(i){i.select();i.focus()}renderFoot()}else next()};
+  if(b2)b2.onclick=()=>{run.state='shown';markOpts();renderFoot()};
+}
+function markOpts(){const st=run.steps[run.i];if(st.t!=='mc')return;app.querySelectorAll('.opt').forEach(o=>{const k=+o.dataset.k;o.classList.toggle('wrong',run.wrong.includes(k));if(run.state==='ok'||run.state==='shown'){o.disabled=true;if(k===st.a)o.classList.add('right')}else o.disabled=run.wrong.includes(k)})}
+function check(){
+  const st=run.steps[run.i];let right;
+  if(st.t==='mc')right=run.sel===st.a;
+  else{let s=run.input.trim();if(st.unit)s=s.replace(new RegExp(st.unit.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$','i'),'');s=s.replace(/%$/,'');const v=evalx(s);if(!Number.isFinite(v)){renderFoot('Couldn’t read that as a number. Try something like 4.5, -3 or 1/3.');return}
+    const target=typeof st.a==='number'?st.a:evalx(st.a),tol=st.tol??Math.max(Math.abs(target)*0.01,1e-9);right=Math.abs(v-target)<=tol+1e-12}
+  run.tries++;if(run.tries===1)run.total++;
+  if(right){run.state='ok';const p=run.tries===1?10:5;run.xp+=p;if(run.tries===1){run.first++;dropReview(st.item)}addXP(p)}
+  else{if(st.t==='mc')run.wrong.push(run.sel);if(run.tries===1){addReview(st.item);run.state='bad'}else run.state='shown'}
+  markOpts();renderFoot();document.querySelector('.pxp').textContent=`+${run.xp} XP`;
+}
+function next(){if(run.i<run.steps.length-1){run.i++;begin()}else finish()}
+function finish(){
+  unmountAll();const k=today();run.xp+=20;
+  if(run.kind==='lesson')S.done[run.id]=k;
+  if(run.kind==='daily')S.daily[k]={s:run.first,n:run.total};
+  addXP(20,true);
+  const acc=run.total?Math.round(100*run.first/run.total):100,nl=run.kind==='lesson'?nextLesson():null,sk=streak();
+  const title=run.kind==='lesson'?'Lesson complete':run.kind==='daily'?'Daily 5 done':'Practice done';
+  const sub=run.kind==='lesson'?esc(LES[run.id].title):`${run.first} of ${run.total} right on the first try`;
+  app.innerHTML=`<div class="pl"><div class="stage"><div class="done"><div class="led" id="bigled">${ledSVG()}</div><h2>${title}</h2><p class="tm">${sub}</p>
+  <div class="stats"><div class="stat"><b>+${run.xp}</b><span>XP earned</span></div><div class="stat"><b>${acc}%</b><span>first-try accuracy</span></div><div class="stat"><b>${sk}</b><span>day streak</span></div></div>
+  <div class="btns">${nl?`<button class="btn" id="nx">Next: ${esc(nl.title)}</button>`:''}${run.kind!=='lesson'?`<button class="btn" id="more">Practice 5 more</button>`:''}<button class="btn2" id="home">Back to boards</button></div></div></div></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('bigled')?.classList.add('on')));
+  const kind=run.kind;run=null;
+  document.getElementById('home').onclick=renderHome;
+  const nx=document.getElementById('nx');if(nx)nx.onclick=()=>startLesson(nl.id);
+  const mo=document.getElementById('more');if(mo)mo.onclick=startDaily;
+}
+
+/* ---------- home ---------- */
+function ledSVG(){return`<svg viewBox="0 0 40 60" aria-hidden="true"><path class="lb" d="M8 26a12 12 0 0 1 24 0v12H8z"/><rect class="lr" x="5" y="36" width="30" height="5" rx="1.5"/><path class="lg" d="M15 41v17M25 41v13"/><path class="lh" d="M13 23a7 7 0 0 1 6-7"/></svg>`}
+function renderHome(){
+  unmountAll();
+  const nl=nextLesson(),k=today(),dd=S.daily[k],sk=streak(),rv=S.review.length,now=new Date();
+  const week=[6,5,4,3,2,1,0].map(i=>{const d=dayOff(i);return`<div class="led ${S.days[ymd(d)]?.n?'on':''} ${i===0?'td':''}" title="${d.toDateString()}">${ledSVG()}<span>${'SMTWTFS'[d.getDay()]}</span></div>`}).join('');
+  const lit=[0,1,2,3,4,5,6].filter(i=>S.days[ymd(dayOff(i))]?.n).length;
+  const skTxt=sk?`${sk}-day streak, ${lit} of the last 7 days lit. ${S.days[k]?.n?'Today is done.':'Finish one session to keep it going.'}`:'Finish a lesson or the Daily 5 to light today’s LED.';
+  const lc=nl?CBY[nl.c.id]:null;
+  app.innerHTML=`<div class="wrap"><header class="top band"><div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="7" width="20" height="20" rx="3" fill="#10291f" stroke="#c98a4e" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#f5c542"/>${[11,17,23].map(p=>`<path d="M${p} 2v5M${p} 27v5M2 ${p}h5M27 ${p}h5" stroke="#c98a4e" stroke-width="2.4"/>`).join('')}</svg><span>Daily Circuit</span></div>
+    <div class="chips"><span class="chip" title="Day streak"><svg viewBox="0 0 16 16"><path d="M9 1 3 9h4l-1 6 6-8H8z" fill="#f5c542"/></svg>${sk} day${sk===1?'':'s'}</span><span class="chip">${totalXP()} XP</span></div></header>
+  <section class="hero band"><div><p class="date">${now.toLocaleDateString(undefined,{weekday:'long'})}</p><h1>${now.toLocaleDateString(undefined,{month:'long',day:'numeric'})}</h1><p class="sk">${skTxt}</p><div class="week">${week}</div><p class="sync" id="sync">${cloud}</p></div>
+    <div class="todo">
+      <button class="tcard" id="goL">${nl?`<span class="tk">Today’s lesson</span><span class="tag"><span class="dot" style="background:${lc.col}"></span>${esc(lc.name)}</span><h2>${esc(nl.title)}</h2><span class="tm">${nl.steps.length} steps, about ${Math.max(3,Math.round(nl.steps.length*0.8))} minutes</span><span class="go">${S.days[k]?.n?'Keep going':'Start'}</span>`:`<span class="tk">All lessons done</span><h2>Every board is lit</h2><span class="tm">Replay any lesson below, or keep practising.</span><span class="go">Practice</span>`}</button>
+      <button class="tcard" id="goD"><span class="tk">Daily 5</span><h2>${dd?`${dd.s} of ${dd.n} first try`:'Five quick problems'}</h2><span class="tm">${dd?'Today’s set is done. Want five more?':`Fresh numbers every day, one from each of five courses${rv?`, including ${Math.min(2,rv)} to review`:''}.`}</span><span class="go">${dd?'Practice 5 more':'Start'}</span></button>
+    </div></section></div>
+  <section class="boards-wrap band"><div class="wrap"><h2>Courses</h2><div class="boards">${COURSES.map(c=>{const n=c.ls.filter(l=>S.done[l.id]).length,nx=c.ls.find(l=>!S.done[l.id]);return`<article class="board"><header><div><h3><span class="dot" style="background:${c.col}"></span>${esc(c.name)}</h3><p>${esc(c.desc)}</p></div><span class="cnt">${n} of ${c.ls.length}</span></header><div class="ls">${c.ls.map(l=>`<button class="ln ${S.done[l.id]?'dn':''} ${l===nx?'nx':''}" data-l="${l.id}"><span class="pad"></span><span>${esc(l.title)}</span></button>`).join('')}</div></article>`}).join('')}</div>
+  ${rv?`<p class="sync">${rv} question${rv===1?'':'s'} you missed will come back in your Daily 5.</p>`:''}</div></section>`;
+  document.getElementById('goL').onclick=()=>nl?startLesson(nl.id):startDaily();
+  document.getElementById('goD').onclick=startDaily;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>startLesson(b.dataset.l));
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('keydown',e=>{
+  if(!run||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Enter'){const b=document.getElementById('b1');if(b&&!b.disabled&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();b.click()}}
+  else if(/^[1-9]$/.test(e.key)&&run.state==='ask'&&document.activeElement?.id!=='ans'){const o=app.querySelector(`.opt[data-k="${+e.key-1}"]`);if(o&&!o.disabled)o.click()}
+});
+
+function start(d){
+  try{if(d&&d.kind==='lesson'&&LES[d.id]){startLesson(d.id);Object.assign(run,{i:Math.min(d.i||0,run.steps.length-1),first:d.first||0,total:d.total||0,xp:d.xp||0});begin();}
+  else if(d&&d.items){run={kind:d.kind,items:d.items,steps:d.items.map(stepOf).filter(Boolean),i:d.i||0,first:d.first||0,total:d.total||0,xp:d.xp||0};if(!run.steps[run.i])run.i=0;begin()}
+  else renderHome()}catch(e){run=null;renderHome()}
+  cloudInit();
+}
+window.claude?.hot?.snapshot?.(()=>run?{kind:run.kind,id:run.id||null,items:run.items||null,i:run.i,first:run.first,total:run.total,xp:run.xp}:{});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
