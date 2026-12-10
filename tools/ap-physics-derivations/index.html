@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP Physics derivations</title>
+<meta name="claude:search" content="A practice app for the AP Physics skill of deriving equations, covering Physics 1, Physics 2, C: Mechanics and C: E&M. Students pick the starting principle and each substitution line by line, then type a symbolic final answer that is checked for correctness, units and common slips. It also has a spot-the-error drill, a method guide with scoring tips and an equation sheet, styled like graph paper with red-pen grading marks.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Caveat:wght@600&display=swap">
+<style>
+/* VOICE everyday study tool: calm, exact, encouraging
+   IDEA a free-response answer page on graph paper, graded in red pen
+   PICTURE the derivation itself, building line by line on the grid, with red-pen marks
+   COLOUR white grid paper, ballpoint blue band and ink, red-pen accent
+   TYPE Archivo for UI and headings, Caveat for grader marks, KaTeX for math
+   LAYOUT laptop: blue band with tabs, problem list left, answer sheet right; phone: list becomes a scrolling row above the sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1120);--ink:light-dark(#141a33,#e7ebff);--soft:light-dark(#4b5472,#a9b2d6);--blue:light-dark(#2343d0,#1d2f9c);--blueink:light-dark(#2343d0,#8fa6ff);--grid:light-dark(#e3e9ff,#1a2040);--line:light-dark(#c9d3f5,#2a3263);--red:light-dark(#d62839,#ff6b78);--ok:light-dark(#18794e,#5fd49a);--panel:light-dark(#f4f6ff,#151a30);--paper:light-dark(#ffffff,#10142a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.band{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 0}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+.sub{margin:6px 0 0;opacity:.88;max-width:60ch}
+.meter{min-width:200px;font-size:14px}
+.meter b{font-size:28px;display:block;line-height:1;white-space:nowrap}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .4s}
+nav{max-width:1240px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--bg);color:var(--blueink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 60px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--blueink);border-color:var(--blueink);color:var(--bg);font-weight:700}
+.toggle{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:15px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;align-items:start}
+.list{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;text-align:left;border:0;background:none;padding:9px 10px;border-radius:10px;align-items:start}
+.item:hover{background:var(--panel)}
+.item[aria-current]{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line)}
+.item small{display:block;color:var(--soft);font-size:13px}
+.dot{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.dot.done{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.dot.part{border-color:var(--red);color:var(--red)}
+.sheet{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1.5px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,36px)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--blueink);background:var(--panel);border-radius:6px;padding:2px 8px;margin-right:6px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:10px 0 10px}
+h3{font-size:20px;margin:28px 0 8px;line-height:1.2}
+.prompt{font-size:17px;max-width:70ch;margin:0 0 14px}
+.givens{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.giv{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px}
+.giv.c{border-style:dashed}
+.giv kbd{font:600 12px ui-monospace,monospace;color:var(--soft);margin-left:6px}
+.work{border-top:2px solid var(--ink);padding-top:10px}
+.ln{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ln.new{animation:write .45s ease-out}
+.ln .n{color:var(--soft);font-size:14px;font-weight:700}
+.ln .m{overflow-x:auto;overflow-y:hidden;font-size:18px;padding:2px 0}
+.ln .note{grid-column:2/4;color:var(--soft);font-size:14px;margin:-2px 0 2px}
+.pen{font:600 24px/1 Caveat,cursive;color:var(--red);white-space:nowrap;transform:rotate(-4deg)}
+.pen.miss{opacity:.75;font-size:20px}
+.ask{margin-top:18px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:16px}
+.q{font-weight:700;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 14px;min-height:48px;overflow-x:auto;font-size:17px}
+.opt:hover:not([disabled]){border-color:var(--blueink)}
+.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--paper));cursor:default}
+.fb{margin-top:10px;font-size:15px}
+.fb.no{color:var(--red)}
+.fb.yes{color:var(--ok);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{border:0;background:var(--blueink);color:var(--bg);border-radius:10px;padding:10px 18px;font-weight:700;min-height:44px}
+.btn.ghost{background:none;color:var(--blueink);border:1.5px solid var(--line)}
+.ansrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:18px}
+#ans{flex:1 1 260px;font:500 18px ui-monospace,Menlo,monospace;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:48px}
+.pv{min-height:52px;margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--panel);font-size:20px;overflow-x:auto;display:flex;align-items:center}
+.pv small{font-size:14px;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.key{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;font-size:16px}
+.final{margin-top:18px;padding:14px 18px;border:2.5px solid var(--ink);border-radius:6px;display:inline-block;font-size:22px;max-width:100%;overflow-x:auto;background:var(--paper)}
+.score{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:16px}
+.score .pen{font-size:34px}
+.check{background:var(--panel);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px;max-width:72ch}
+.spot .ln{cursor:pointer;border-radius:8px;padding-inline:6px}
+.spot button.ln{width:100%;background:none;border:0;border-bottom:1px dashed var(--line);text-align:left;border-radius:0;min-height:48px}
+.spot button.ln:hover:not([disabled]){background:var(--panel)}
+.spot button.ln[disabled]{color:inherit;opacity:1;cursor:default}
+.btn[disabled]{opacity:.4;cursor:default}
+.spot .ln.wrong{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.spot .ln.right{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.prose{max-width:74ch}
+.prose p,.prose li{font-size:17px}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;background:var(--panel);border-radius:12px;padding:14px}
+.steps li::before{counter-increment:s;content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--blueink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.steps b{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+.eqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.eqc{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.eqc h4{margin:0 0 6px;font-size:17px}
+.eqc .tag{font-size:12px}
+.eqc div{padding:4px 0;overflow-x:auto;overflow-y:hidden}
+.twocol{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px}
+.katex{font-size:1.08em}
+.muted{color:var(--soft);font-size:14px}
+@keyframes write{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ln.new{animation:none}.bar i{transition:none}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.list{position:static;flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:6px;scroll-snap-type:x proximity}.item{flex:0 0 220px;scroll-snap-align:start;background:var(--panel)}.twocol{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:600px){.toggle{margin-left:0}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}.ln{grid-template-columns:22px minmax(0,1fr) auto}.meter{width:100%}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>AP Physics derivations</h1>
+      <p class="sub">Practise the free-response skill of deriving an expression: pick the principle, substitute line by line, and finish with a symbolic answer that's checked for you.</p>
+    </div>
+    <div class="meter" id="meter"></div>
+  </div>
+  <nav id="tabs">
+    <a href="#practice">Derive</a>
+    <a href="#spot">Spot the error</a>
+    <a href="#method">The method</a>
+    <a href="#sheet">Equation sheet</a>
+  </nav>
+</header>
+<main id="main"><p>Loading…</p></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const R=String.raw;
+// ---------- dimensions [M, L, T, Q] ----------
+const d={mass:[1,0,0,0],len:[0,1,0,0],time:[0,0,1,0],none:[0,0,0,0],spd:[0,1,-1,0],acc:[0,1,-2,0],chg:[0,0,0,1],spring:[1,0,-2,0],G:[-1,3,-2,0],Ef:[1,1,-2,-1],V:[1,2,-2,-1],B:[1,0,-1,-1],ohm:[1,2,-1,-2],cap:[-1,-2,2,2],amp:[0,0,-1,1],en:[1,2,-2,0],pow:[1,2,-3,0],freq:[0,0,-1,0],planck:[1,2,-1,0],eps:[-1,-3,2,2],mu0:[1,1,0,-2],lam:[0,-1,0,1],drag:[1,0,-1,0],alpha:[0,0,-2,0],inert:[1,2,0,0],dBdt:[1,0,-2,-1],Ax2:[1,-1,-2,0],area:[0,2,0,0],kC:[1,3,-2,-2]};
+const V=(k,tex,dim,lo,hi,label,al)=>({k,tex,dim,lo,hi,label,al:al||[]});
+const C=(...a)=>Object.assign(V(...a),{c:true});
+const g=C('g','g',d.acc,8,12,'gravitational field near Earth'),G=C('G','G',d.G,0.5,2,'gravitational constant');
+const eps0=C('eps0',R`\varepsilon_0`,d.eps,0.5,2,'vacuum permittivity',['ε0','epsilon0']);
+const kC={k:'k',tex:'k',dim:d.kC,c:true,label:'Coulomb constant 1/(4πε₀)',al:[],der:v=>1/(4*Math.PI*v.eps0)};
+const mu0=C('mu0',R`\mu_0`,d.mu0,0.5,2,'vacuum permeability',['μ0']);
+const th=(lo=0.2,hi=1.2)=>V('theta',R`\theta`,d.none,lo,hi,'angle',['θ']);
+const U={spd:'m/s',acc:'m/s²'};
+
+// ---------- problems ----------
+// steps: {q, o:[[tex, correct?, why]]}; the correct option becomes the next line of the derivation
+const P=[
+{id:'p1-ramp',c:'P1',topic:'Energy',title:'Speed at the bottom of a ramp',
+ prompt:R`A block of mass $m$ is released from rest at the top of a frictionless ramp inclined at angle $\theta$ to the horizontal. The top of the ramp is a vertical height $h$ above the bottom. Derive an expression for the speed $v$ of the block at the bottom of the ramp.`,
+ vars:[V('m','m',d.mass,0.5,5,'mass of block'),th(),V('h','h',d.len,0.5,5,'height of ramp'),g],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'sqrt(2gh)',ans:v=>Math.sqrt(2*v.g*v.h),ansTex:R`v=\sqrt{2gh}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`K_i+U_{g,i}=K_f+U_{g,f}`,1,'Only gravity does work (the normal force is perpendicular to the motion), so mechanical energy is conserved.'],
+  [R`v=\sqrt{2gh}`,0,'That is the result you are asked to derive. Graders want it to come out of a fundamental equation, not be quoted.'],
+  [R`\sum F=ma`,0,'That gives the acceleration, but you would still need the length of the ramp, which is not given. Energy goes straight from height to speed.'],
+  [R`p_i=p_f`,0,'Momentum is not conserved here: gravity exerts a net external impulse on the block.']]},
+ {q:'Substitute for this situation.',o:[
+  [R`0+mgh=\tfrac12mv^2+0`,1,'Released from rest, so $K_i=0$. Taking the bottom as $U_g=0$ leaves all the energy as kinetic.'],
+  [R`mgh\sin\theta=\tfrac12mv^2`,0,'$U_g=mg\Delta y$ uses the vertical height, which is already $h$. No $\sin\theta$ is needed.'],
+  [R`mgh=mv^2`,0,'Kinetic energy is $\tfrac12mv^2$.'],
+  [R`\tfrac12mv^2+mgh=0`,0,'The potential energy at the top becomes kinetic energy at the bottom; they belong on opposite sides.']]}],
+ check:R`The answer has no $m$ or $\theta$: a steeper ramp gets there sooner, but at the bottom the speed equals free fall from height $h$.`},
+
+{id:'p1-friction',c:'P1',topic:'Forces',title:'Sliding down a rough incline',
+ prompt:R`A block of mass $m$ slides down a ramp inclined at angle $\theta$. The coefficient of kinetic friction between block and ramp is $\mu$. Derive an expression for the magnitude of the block's acceleration $a$.`,
+ vars:[V('m','m',d.mass,0.5,5,'mass of block'),th(0.4,1.2),V('mu',R`\mu`,d.none,0.05,0.3,'coefficient of kinetic friction',['μ']),g],
+ t:{k:'a',tex:'a',dim:d.acc,u:U.acc},typed:'g(sin(theta)-mu cos(theta))',ans:v=>v.g*(Math.sin(v.theta)-v.mu*Math.cos(v.theta)),ansTex:R`a=g(\sin\theta-\mu\cos\theta)`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum F_\parallel=ma`,1,"Newton's second law along the incline, the direction the block accelerates."],
+  [R`K_i+U_i=K_f+U_f`,0,'Friction does work, so mechanical energy is not conserved, and energy gives speeds, not accelerations.'],
+  [R`a=g\sin\theta`,0,'That is the frictionless result. Quoting it skips the physics you are being asked to show.'],
+  [R`\sum F_{\text{vertical}}=0`,0,'The block accelerates along the slope, so vertical forces do not balance. Use axes along and perpendicular to the incline.']]},
+ {q:'What is the friction force?',o:[
+  [R`f_k=\mu F_N,\quad F_N=mg\cos\theta`,1,'Nothing accelerates perpendicular to the incline, so $F_N$ balances the perpendicular component of gravity.'],
+  [R`f_k=\mu F_N,\quad F_N=mg`,0,'$F_N=mg$ only on level ground. On a slope only $mg\cos\theta$ presses into the surface.'],
+  [R`f_k=\mu F_N,\quad F_N=mg\sin\theta`,0,'$mg\sin\theta$ is the component along the slope. Check: on flat ground ($\theta=0$) this would give $F_N=0$.']]},
+ {q:'Write the second law with every force.',o:[
+  [R`mg\sin\theta-\mu mg\cos\theta=ma`,1,'Gravity pulls down the slope; friction opposes the sliding, so it points up the slope.'],
+  [R`mg\sin\theta+\mu mg\cos\theta=ma`,0,'Friction opposes the motion, so it points up the slope and subtracts.'],
+  [R`mg\cos\theta-\mu mg\sin\theta=ma`,0,'The components are swapped: along the slope gravity contributes $mg\sin\theta$.']]}],
+ check:R`If $\mu=0$ this becomes $g\sin\theta$. If $\tan\theta<\mu$ the result is negative, meaning a sliding block slows down.`},
+
+{id:'p1-curve',c:'P1',topic:'Circular motion',title:'Fastest safe speed on a flat curve',
+ prompt:R`A car of mass $m$ rounds a flat (unbanked) curve of radius $r$. The coefficient of static friction between tires and road is $\mu$. Derive an expression for the maximum speed $v$ at which the car can round the curve without sliding.`,
+ vars:[V('m','m',d.mass,500,2000,'mass of car'),V('r','r',d.len,10,80,'radius of curve'),V('mu',R`\mu`,d.none,0.3,1,'coefficient of static friction',['μ']),g],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'sqrt(mu g r)',ans:v=>Math.sqrt(v.mu*v.g*v.r),ansTex:R`v=\sqrt{\mu gr}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum F_{\text{in}}=\frac{mv^2}{r}`,1,"Newton's second law toward the center: moving in a circle needs a net inward force."],
+  [R`\sum F=0`,0,'Constant speed in a circle is still acceleration, because the direction keeps changing.'],
+  [R`F_{\text{centrifugal}}=\frac{mv^2}{r}`,0,'There is no centrifugal force in an inertial frame, and graders deduct for drawing one. Name the real force that points inward.'],
+  [R`K_i+U_i=K_f+U_f`,0,'The speed is constant, so energy conservation tells you nothing about it.']]},
+ {q:'Which real force points toward the center?',o:[
+  [R`f_s=\frac{mv^2}{r}`,1,'Static friction is the only horizontal force on the car, and it points toward the center.'],
+  [R`f_s+F_N=\frac{mv^2}{r}`,0,'On a flat road the normal force is vertical. It has no inward component.'],
+  [R`mg=\frac{mv^2}{r}`,0,'Gravity is vertical; it cannot provide a horizontal centripetal force.']]},
+ {q:'Apply the "maximum speed" condition.',o:[
+  [R`\mu mg=\frac{mv^2}{r}`,1,'At the maximum speed static friction is at its limit, $f_s=\mu F_N$, and on a flat road $F_N=mg$.'],
+  [R`\mu mg\cos\theta=\frac{mv^2}{r}`,0,'There is no incline here, so $F_N=mg$.'],
+  [R`\mu\frac{mv^2}{r}=mg`,0,'This mixes up the vertical and horizontal equations.']]}],
+ check:R`Mass cancels: a heavy truck and a small car have the same limit. A wider curve (larger $r$) allows more speed, as it should.`},
+
+{id:'p1-ballistic',c:'P1',topic:'Momentum + energy',title:'Ballistic pendulum',
+ prompt:R`A bullet of mass $m$ moving horizontally at speed $v_0$ embeds itself in a block of mass $M$ hanging at rest from a light string. Derive an expression for the maximum height $h$ the block and bullet rise above their starting position.`,
+ vars:[V('m','m',d.mass,0.005,0.05,'mass of bullet'),V('M','M',d.mass,1,5,'mass of block'),V('v0','v_0',d.spd,100,400,'initial speed of bullet',['v_0']),g],
+ t:{k:'h',tex:'h',dim:d.len,u:'m'},typed:'(m v0)^2/(2g(m+M)^2)',ans:v=>(v.m*v.v0)**2/(2*v.g*(v.m+v.M)**2),ansTex:R`h=\frac{m^2v_0^2}{2g(m+M)^2}`,
+ steps:[
+ {q:'What is conserved during the collision itself?',o:[
+  [R`mv_0=(m+M)v`,1,'The collision is very brief, so external horizontal forces deliver negligible impulse: momentum is conserved.'],
+  [R`\tfrac12mv_0^2=\tfrac12(m+M)v^2`,0,'The bullet sticks, so the collision is perfectly inelastic. Kinetic energy is lost to heat and deformation.'],
+  [R`\tfrac12mv_0^2=(m+M)gh`,0,'This skips the collision, where kinetic energy is lost. Energy is only conserved after the bullet stops moving relative to the block.']]},
+ {q:'What is conserved during the swing up?',o:[
+  [R`\tfrac12(m+M)v^2=(m+M)gh`,1,'After the collision only gravity does work (the tension is perpendicular to the motion), so mechanical energy is conserved.'],
+  [R`\tfrac12(m+M)v^2+(m+M)gh=0`,0,'At the top all the kinetic energy has become potential energy. Both are positive and sit on opposite sides.'],
+  [R`(m+M)v=(m+M)gh`,0,'Momentum is not conserved during the swing (gravity and tension act), and the units on each side differ.']]},
+ {q:'Combine the two results.',o:[
+  [R`h=\frac{v^2}{2g},\quad v=\frac{mv_0}{m+M}`,1,'Solve the swing equation for $h$, then substitute the speed just after the collision.'],
+  [R`h=\frac{v^2}{2g},\quad v=\frac{Mv_0}{m+M}`,0,'The momentum comes from the bullet, so the numerator is $mv_0$.'],
+  [R`h=\frac{v^2}{g},\quad v=\frac{mv_0}{m+M}`,0,'From $\tfrac12v^2=gh$, $h=v^2/(2g)$.']]}],
+ check:R`If $M\to0$ the answer becomes $v_0^2/(2g)$: a bullet rising freely. A heavier block means a smaller rise.`},
+
+{id:'p1-spring',c:'P1',topic:'Energy',title:'Spring launcher',
+ prompt:R`A block of mass $m$ on a frictionless horizontal surface is pushed against a spring of spring constant $k$, compressing it a distance $x$, and released. Derive an expression for the block's speed $v$ after it leaves the spring.`,
+ vars:[V('m','m',d.mass,0.2,3,'mass of block'),V('k','k',d.spring,50,500,'spring constant'),V('x','x',d.len,0.02,0.2,'compression')],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'x sqrt(k/m)',ans:v=>v.x*Math.sqrt(v.k/v.m),ansTex:R`v=x\sqrt{\frac km}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`K_i+U_{s,i}=K_f+U_{s,f}`,1,'No friction, and the spring force is conservative, so mechanical energy is conserved.'],
+  [R`F_s=kx=ma`,0,'That is the acceleration at one instant. The spring force changes as the spring extends, so constant-acceleration kinematics will not work.'],
+  [R`v^2=v_0^2+2a\Delta x`,0,'This needs a constant acceleration, but the spring force changes with position.']]},
+ {q:'Substitute for this situation.',o:[
+  [R`0+\tfrac12kx^2=\tfrac12mv^2+0`,1,'Starts at rest with the spring compressed; ends moving with the spring relaxed.'],
+  [R`kx=\tfrac12mv^2`,0,'$kx$ is the spring force. The stored energy is $\tfrac12kx^2$.'],
+  [R`\tfrac12kx^2=mv^2`,0,'Kinetic energy is $\tfrac12mv^2$.']]}],
+ check:R`Units: $\sqrt{(\text{N/m})/\text{kg}}=1/\text{s}$, times metres gives m/s. Doubling the compression doubles the launch speed.`},
+
+{id:'p1-atwood',c:'P1',topic:'Forces',title:'Atwood machine',
+ prompt:R`Two blocks of masses $m_1$ and $m_2$ ($m_2>m_1$) hang from opposite ends of a light string over an ideal pulley. Derive an expression for the magnitude of the acceleration $a$ of the blocks.`,
+ vars:[V('m1','m_1',d.mass,0.5,3,'smaller mass',['m_1']),V('m2','m_2',d.mass,3.5,6,'larger mass',['m_2']),g],
+ t:{k:'a',tex:'a',dim:d.acc,u:U.acc},typed:'(m2-m1)g/(m1+m2)',ans:v=>(v.m2-v.m1)*v.g/(v.m1+v.m2),ansTex:R`a=\frac{(m_2-m_1)g}{m_1+m_2}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum F=ma\ \text{for each block}`,1,"Newton's second law, applied to each block separately (or to the system along the string)."],
+  [R`m_2g-m_1g=0`,0,'The blocks accelerate, so the forces are not balanced.'],
+  [R`m_2g=m_2a`,0,'This leaves out the tension pulling up on $m_2$.']]},
+ {q:'Write the equation for each block.',o:[
+  [R`m_2g-T=m_2a,\qquad T-m_1g=m_1a`,1,'Same string, so $m_2$ accelerates down and $m_1$ up with the same magnitude $a$.'],
+  [R`T-m_2g=m_2a,\qquad T-m_1g=m_1a`,0,'They cannot both accelerate upward; with a taut string they move in opposite directions.'],
+  [R`m_2g-T=m_2a,\qquad T=m_1g`,0,'If $T=m_1g$, then $m_1$ would not accelerate.']]},
+ {q:'Eliminate the unknown tension.',o:[
+  [R`m_2g-m_1g=(m_1+m_2)a`,1,'Add the equations: $T$ cancels because it is internal to the two-block system.'],
+  [R`m_2g-m_1g=(m_2-m_1)a`,0,'Both blocks are accelerated, so the total inertia is $m_1+m_2$.'],
+  [R`m_2g+m_1g=(m_1+m_2)a`,0,'The weights pull in opposite senses along the string, so one subtracts.']]}],
+ check:R`If $m_1=m_2$, $a=0$. If $m_1\to0$, $a\to g$: free fall. Both limits make sense.`},
+
+{id:'p1-rod',c:'P1',topic:'Rotation',title:'Released rod on a pivot',
+ prompt:R`A uniform rod of mass $M$ and length $L$ is pivoted at one end, held horizontal and released. Its rotational inertia about the pivot is $\tfrac13ML^2$. Derive an expression for the rod's angular acceleration $\alpha$ just after release.`,
+ vars:[V('M','M',d.mass,0.5,4,'mass of rod'),V('L','L',d.len,0.3,2,'length of rod'),g],
+ t:{k:'alpha',tex:R`\alpha`,dim:d.alpha,u:'rad/s²',al:['α']},typed:'3g/(2L)',ans:v=>3*v.g/(2*v.L),ansTex:R`\alpha=\frac{3g}{2L}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum\tau=I\alpha`,1,"Newton's second law for rotation about the pivot. The pivot force has no torque about the pivot, so it drops out."],
+  [R`\sum F=Ma`,0,'The pivot pushes with an unknown force, which adds an unknown. Torques about the pivot avoid it.'],
+  [R`K_i+U_i=K_f+U_f`,0,'Energy gives the angular speed at later angles, not the angular acceleration at the moment of release.']]},
+ {q:'What is the torque from gravity?',o:[
+  [R`\tau=Mg\frac L2`,1,'Gravity acts at the center of mass, $L/2$ from the pivot, perpendicular to the horizontal rod.'],
+  [R`\tau=MgL`,0,'Gravity acts at the center of mass, not at the far end.'],
+  [R`\tau=Mg\frac L2\cos90^\circ=0`,0,'Torque uses $\sin$ of the angle between $\vec r$ and $\vec F$, here $90^\circ$, giving its full value.']]},
+ {q:'Substitute into the starting equation.',o:[
+  [R`Mg\frac L2=\tfrac13ML^2\alpha`,1,'Use the rod’s rotational inertia about its end, as given.'],
+  [R`Mg\frac L2=ML^2\alpha`,0,'$ML^2$ is for a point mass at distance $L$. The rod’s mass is spread out: $\tfrac13ML^2$.']]}],
+ check:R`The tip’s linear acceleration is $\alpha L=\tfrac32g$, more than free fall. That surprising fact is a classic demonstration.`},
+
+{id:'p1-orbit',c:'P1',topic:'Gravitation',title:'Speed in a circular orbit',
+ prompt:R`A satellite of mass $m$ moves in a circular orbit of radius $r$ around a planet of mass $M$. Derive an expression for the satellite's orbital speed $v$.`,
+ vars:[V('m','m',d.mass,100,1000,'mass of satellite'),V('M','M',d.mass,1,10,'mass of planet'),V('r','r',d.len,1,10,'orbital radius'),G],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'sqrt(G M/r)',ans:v=>Math.sqrt(v.G*v.M/v.r),ansTex:R`v=\sqrt{\frac{GM}{r}}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum F_{\text{in}}=\frac{mv^2}{r}`,1,"Newton's second law for circular motion: gravity is the net inward force."],
+  [R`K_i+U_i=K_f+U_f`,0,'In a circular orbit nothing changes, so energy conservation alone does not pick out the speed.'],
+  [R`F_g=mg`,0,'$g=9.8\ \text{m/s}^2$ is the field at Earth’s surface, not at radius $r$ around this planet.']]},
+ {q:'Substitute the gravitational force.',o:[
+  [R`\frac{GMm}{r^2}=\frac{mv^2}{r}`,1,'Universal gravitation supplies the centripetal force.'],
+  [R`\frac{GMm}{r}=\frac{mv^2}{r}`,0,'$GMm/r$ is the size of the potential energy. The force goes as $1/r^2$.'],
+  [R`\frac{GMm}{r^2}=\frac{Mv^2}{r}`,0,'The satellite is the object accelerating, so use its mass $m$ on the right.']]}],
+ check:R`The satellite’s mass cancels, and larger orbits are slower. Both match real satellites.`},
+
+{id:'p2-hanging',c:'P2',topic:'Electric force',title:'Charged sphere in a field',
+ prompt:R`A small sphere of mass $m$ hangs from a light string in a uniform horizontal electric field of magnitude $E$. In equilibrium the string makes an angle $\theta$ with the vertical. Derive an expression for the magnitude of the charge $q$ on the sphere.`,
+ vars:[V('m','m',d.mass,0.001,0.01,'mass of sphere'),V('E','E',d.Ef,100,1000,'electric field strength'),th(),g],
+ t:{k:'q',tex:'q',dim:d.chg,u:'C'},typed:'m g tan(theta)/E',ans:v=>v.m*v.g*Math.tan(v.theta)/v.E,ansTex:R`q=\frac{mg\tan\theta}{E}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum\vec F=0`,1,"The sphere is at rest: Newton's first law, applied horizontally and vertically."],
+  [R`qE=mg`,0,'This ignores the string tension, which has both horizontal and vertical components.'],
+  [R`F=\frac{kq_1q_2}{r^2}`,0,"Coulomb's law is for point charges. Here the force comes from a uniform field: $F=qE$."]]},
+ {q:'Write the two components.',o:[
+  [R`T\cos\theta=mg,\qquad T\sin\theta=qE`,1,'$\theta$ is from the vertical, so the vertical part of the tension is $T\cos\theta$.'],
+  [R`T\sin\theta=mg,\qquad T\cos\theta=qE`,0,'Swapped: with $\theta$ measured from the vertical, the vertical component uses $\cos\theta$.'],
+  [R`T=mg,\qquad T=qE`,0,'Only components of $T$ balance each force.']]},
+ {q:'Eliminate the unknown tension.',o:[
+  [R`\tan\theta=\frac{qE}{mg}`,1,'Divide the horizontal equation by the vertical one.'],
+  [R`\tan\theta=\frac{mg}{qE}`,0,'Divide the horizontal equation ($\sin$) by the vertical one ($\cos$): $qE$ goes on top.']]}],
+ check:R`A stronger field needs less charge for the same angle; at $\theta=0$ the charge is zero. Both are sensible.`},
+
+{id:'p2-accel',c:'P2',topic:'Electric potential',title:'Accelerated through a potential difference',
+ prompt:R`A particle of mass $m$ and charge $q$ starts from rest and is accelerated through a potential difference of magnitude $\Delta V$. Derive an expression for its final speed $v$.`,
+ vars:[V('m','m',d.mass,1,5,'mass of particle'),V('q','q',d.chg,1,5,'charge'),V('dV',R`\Delta V`,d.V,10,100,'potential difference',['ΔV','DV','V'])],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'sqrt(2 q dV/m)',ans:v=>Math.sqrt(2*v.q*v.dV/v.m),ansTex:R`v=\sqrt{\frac{2q\Delta V}{m}}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`K_i+U_{E,i}=K_f+U_{E,f}`,1,'The electric force is conservative, and the change in electric potential energy is $q\Delta V$.'],
+  [R`F=qE=ma`,0,'The field and the distance are not given, only $\Delta V$. Energy uses exactly what you have.'],
+  [R`\Delta V=IR`,0,"Ohm's law is for current in a circuit element."]]},
+ {q:'Substitute for this situation.',o:[
+  [R`q\Delta V=\tfrac12mv^2`,1,'The particle loses potential energy $q\Delta V$ and gains the same amount of kinetic energy.'],
+  [R`\Delta V=\tfrac12mv^2`,0,'$\Delta V$ is energy per unit charge. Multiply by $q$ to get energy.'],
+  [R`q\Delta V=mv`,0,'Kinetic energy is $\tfrac12mv^2$; $mv$ is momentum.']]}],
+ check:R`Lighter particles end up faster for the same charge: an electron beats a proton through the same $\Delta V$.`},
+
+{id:'p2-radius',c:'P2',topic:'Magnetism',title:'Circular path in a magnetic field',
+ prompt:R`A particle of mass $m$ and charge $q$ enters a uniform magnetic field of magnitude $B$ with speed $v$, moving perpendicular to the field. Derive an expression for the radius $r$ of its circular path.`,
+ vars:[V('m','m',d.mass,1,5,'mass'),V('q','q',d.chg,1,5,'charge'),V('B','B',d.B,0.5,3,'magnetic field strength'),V('v','v',d.spd,1,10,'speed')],
+ t:{k:'r',tex:'r',dim:d.len,u:'m'},typed:'m v/(q B)',ans:v=>v.m*v.v/(v.q*v.B),ansTex:R`r=\frac{mv}{qB}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum F_{\text{in}}=\frac{mv^2}{r}`,1,"Newton's second law for circular motion."],
+  [R`K_i+U_i=K_f+U_f`,0,'The magnetic force does no work, so the speed is constant; energy says nothing about the radius.'],
+  [R`F=qE`,0,'There is no electric field here.']]},
+ {q:'What supplies the inward force?',o:[
+  [R`qvB=\frac{mv^2}{r}`,1,'The magnetic force $qvB\sin90^\circ$ is perpendicular to the velocity, so it is the centripetal force.'],
+  [R`qvB\cos90^\circ=\frac{mv^2}{r}`,0,'The magnetic force uses $\sin\theta$, where $\theta$ is between $\vec v$ and $\vec B$.'],
+  [R`qB=\frac{mv^2}{r}`,0,'The magnetic force on a moving charge is $qvB$; the units here do not work.']]}],
+ check:R`Faster or heavier particles curve less (bigger $r$); a stronger field curves them more. This is how a mass spectrometer sorts ions.`},
+
+{id:'p2-rails',c:'P2',topic:'Induction',title:'Sliding rod on rails',
+ prompt:R`A conducting rod of length $L$ slides at constant speed $v$ along frictionless conducting rails connected by a resistor of resistance $R$. A uniform magnetic field $B$ points perpendicular to the plane of the rails. Derive an expression for the induced current $I$.`,
+ vars:[V('L','L',d.len,0.2,1,'length of rod'),V('v','v',d.spd,1,10,'speed of rod'),V('R','R',d.ohm,1,20,'resistance'),V('B','B',d.B,0.1,2,'magnetic field strength')],
+ t:{k:'I',tex:'I',dim:d.amp,u:'A'},typed:'B L v/R',ans:v=>v.B*v.L*v.v/v.R,ansTex:R`I=\frac{BLv}{R}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`|\varepsilon|=\frac{\Delta\Phi_B}{\Delta t}`,1,"Faraday's law: the loop's area grows, so the magnetic flux through it changes."],
+  [R`\Phi_B=BA`,0,'That is the flux itself. A steady flux induces nothing; you need its rate of change.'],
+  [R`F=ILB`,0,'That is the force on the current once it flows. First find the current.']]},
+ {q:'Find the rate of change of flux.',o:[
+  [R`\varepsilon=B\frac{\Delta A}{\Delta t}=B\frac{L\,v\Delta t}{\Delta t}=BLv`,1,'In time $\Delta t$ the rod sweeps out area $L\cdot v\Delta t$.'],
+  [R`\varepsilon=BA`,0,'That is flux, not its rate of change; the units are wrong for an EMF.'],
+  [R`\varepsilon=BLv^2`,0,'The swept area per unit time is $Lv$, which is linear in $v$.']]},
+ {q:'Find the current.',o:[
+  [R`I=\frac{\varepsilon}{R}`,1,"Ohm's law for the loop, whose resistance is $R$."],
+  [R`I=\varepsilon R`,0,'Rearrange $\varepsilon=IR$: divide by $R$.']]}],
+ check:R`Units: T·m·(m/s) = V, and V/Ω = A. Stop the rod ($v=0$) and the current vanishes.`},
+
+{id:'p2-photo',c:'P2',topic:'Modern physics',title:'Stopping potential',
+ prompt:R`Light of frequency $f$ shines on a metal with work function $\phi$, ejecting electrons. Derive an expression for the stopping potential $V_s$, using $h$ for Planck's constant and $e$ for the elementary charge.`,
+ vars:[V('f','f',d.freq,2,4,'frequency of light'),V('phi',R`\phi`,d.en,0.5,1.5,'work function',['φ','ϕ']),C('h','h',d.planck,1,2,"Planck's constant"),C('e','e',d.chg,0.5,2,'elementary charge')],
+ t:{k:'Vs',tex:'V_s',dim:d.V,u:'V',al:['V_s','V']},typed:'(h f - phi)/e',ans:v=>(v.h*v.f-v.phi)/v.e,ansTex:R`V_s=\frac{hf-\phi}{e}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`K_{\max}=hf-\phi`,1,'Energy conservation for one photon: its energy frees the electron (costs $\phi$) and the rest is kinetic energy.'],
+  [R`K_{\max}=hf`,0,'This forgets the energy needed to free the electron from the metal.'],
+  [R`E=mc^2`,0,'Not relevant here: nothing is converted between mass and energy.']]},
+ {q:'Connect the stopping potential to the electrons.',o:[
+  [R`eV_s=K_{\max}`,1,'The stopping potential does work $eV_s$ on each electron, just enough to stop the fastest ones.'],
+  [R`V_s=K_{\max}`,0,'A potential is energy per charge. Multiply by $e$ to get energy.']]}],
+ check:R`Below the threshold frequency $\phi/h$ the result is negative: no electrons escape. Brighter light does not appear, as experiments show.`},
+
+{id:'p2-critical',c:'P2',topic:'Optics',title:'Critical angle',
+ prompt:R`Light travels in a medium of index of refraction $n_1$ toward a boundary with a medium of index $n_2$, where $n_2<n_1$. Derive an expression for the critical angle $\theta_c$ for total internal reflection.`,
+ vars:[V('n1','n_1',d.none,1.5,2,'index of first medium',['n_1']),V('n2','n_2',d.none,1,1.4,'index of second medium',['n_2'])],
+ t:{k:'thc',tex:R`\theta_c`,dim:d.none,u:'rad',al:['θc','theta_c']},typed:'asin(n2/n1)',ans:v=>Math.asin(v.n2/v.n1),ansTex:R`\theta_c=\sin^{-1}\!\left(\frac{n_2}{n_1}\right)`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`n_1\sin\theta_1=n_2\sin\theta_2`,1,"Snell's law relates the angles on either side of the boundary."],
+  [R`\theta_i=\theta_r`,0,'The law of reflection does not involve the two media, so it cannot give a critical angle.'],
+  [R`\frac1f=\frac1{s_o}+\frac1{s_i}`,0,'That is for lenses and mirrors, not a single boundary.']]},
+ {q:'Apply the critical-angle condition.',o:[
+  [R`n_1\sin\theta_c=n_2\sin90^\circ`,1,'At the critical angle the refracted ray just skims along the boundary: $\theta_2=90^\circ$.'],
+  [R`n_1\sin\theta_c=n_2\sin0^\circ`,0,'$\theta_2=0$ would be light going straight through, not grazing.'],
+  [R`n_2\sin\theta_c=n_1\sin90^\circ`,0,'The incident ray is in medium 1, so $\theta_c$ goes with $n_1$.']]}],
+ check:R`The argument $n_2/n_1$ is below 1 only when $n_2<n_1$, which is why total internal reflection needs light going into a slower-to-faster medium.`,
+ hint:'Type the inverse sine as asin( ).'},
+
+{id:'p2-series',c:'P2',topic:'Circuits',title:'Power in a series resistor',
+ prompt:R`A battery of EMF $\varepsilon$ and negligible internal resistance is connected to resistors $R_1$ and $R_2$ in series. Derive an expression for the power $P$ dissipated by $R_2$.`,
+ vars:[V('emf',R`\varepsilon`,d.V,1,12,'EMF of battery',['ε','E']),V('R1','R_1',d.ohm,1,20,'resistance 1',['R_1']),V('R2','R_2',d.ohm,1,20,'resistance 2',['R_2'])],
+ t:{k:'P',tex:'P',dim:d.pow,u:'W'},typed:'emf^2 R2/(R1+R2)^2',ans:v=>v.emf**2*v.R2/(v.R1+v.R2)**2,ansTex:R`P=\frac{\varepsilon^2R_2}{(R_1+R_2)^2}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\varepsilon-IR_1-IR_2=0`,1,"Kirchhoff's loop rule: the potential changes around the loop add to zero (energy conservation)."],
+  [R`I_{\text{in}}=I_{\text{out}}`,0,'The junction rule has nothing to do here: a series loop has no junctions.'],
+  [R`P=\frac{\varepsilon^2}{R_2}`,0,'Only true if $R_2$ were alone. The potential difference across $R_2$ is less than $\varepsilon$.']]},
+ {q:'Solve for the current.',o:[
+  [R`I=\frac{\varepsilon}{R_1+R_2}`,1,'Series resistances add.'],
+  [R`I=\frac{\varepsilon}{R_2}`,0,'All the current passes through both resistors, so both resist it.']]},
+ {q:'Find the power in $R_2$.',o:[
+  [R`P=I^2R_2`,1,'The same current flows through both resistors in series.'],
+  [R`P=I\varepsilon`,0,'That is the total power delivered by the battery to both resistors.']]}],
+ check:R`If $R_1=0$ this becomes $\varepsilon^2/R_2$, as it should. The power in $R_2$ peaks when $R_2=R_1$.`},
+
+{id:'cm-drag',c:'CM',topic:'Differential equations',title:'Slowing down under linear drag',
+ prompt:R`An object of mass $m$ moves horizontally with initial speed $v_0$ at time $t=0$. The only force on it is a resistive force of magnitude $bv$, where $b$ is a positive constant. Derive an expression for its speed $v$ as a function of time $t$.`,
+ vars:[V('m','m',d.mass,1,3,'mass'),V('b','b',d.drag,0.5,2,'drag constant'),V('v0','v_0',d.spd,2,10,'initial speed',['v_0']),V('t','t',d.time,0.1,2,'time')],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'v0 e^(-b t/m)',ans:v=>v.v0*Math.exp(-v.b*v.t/v.m),ansTex:R`v=v_0e^{-bt/m}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum F=m\frac{dv}{dt}`,1,"Newton's second law with the acceleration written as a derivative, because the force depends on $v$."],
+  [R`v=v_0+at`,0,'That needs constant acceleration. Here the force, and so the acceleration, shrinks as the object slows.'],
+  [R`W=\Delta K`,0,'That relates speed to position, but you are asked for speed as a function of time.']]},
+ {q:'Substitute the force.',o:[
+  [R`-bv=m\frac{dv}{dt}`,1,'The resistive force opposes the motion, hence the minus sign.'],
+  [R`bv=m\frac{dv}{dt}`,0,'Without the minus sign the object would speed up exponentially.']]},
+ {q:'Separate the variables and integrate.',o:[
+  [R`\int_{v_0}^{v}\frac{dv'}{v'}=-\frac bm\int_0^t dt'`,1,'Put all $v$ on one side and all $t$ on the other; the limits match ($v_0$ at $t=0$).'],
+  [R`\int\frac{dv}{v}=-\frac bm t`,0,'Without limits (or a constant) the initial speed $v_0$ never enters the answer.'],
+  [R`\int_0^{v}v\,dv=-\frac bm\int_0^t dt`,0,'Dividing $-bv=m\,dv/dt$ by $v$ gives $dv/v$, not $v\,dv$.']]},
+ {q:'Evaluate the integrals.',o:[
+  [R`\ln\frac{v}{v_0}=-\frac{bt}{m}`,1,'$\int dv/v=\ln v$, evaluated between $v_0$ and $v$.'],
+  [R`\frac{v^2-v_0^2}{2}=-\frac{bt}{m}`,0,'That would be $\int v\,dv$. The integrand here is $1/v$.']]}],
+ check:R`At $t=0$ this gives $v_0$, and the speed decays toward zero but never reaches it. Units: $bt/m$ is dimensionless, as an exponent must be.`,
+ hint:'Write the exponential as e^( ) or exp( ).'},
+
+{id:'cm-inertia',c:'CM',topic:'Rotation',title:'Rotational inertia of a rod',
+ prompt:R`Derive an expression for the rotational inertia $I$ of a uniform thin rod of mass $M$ and length $L$ about an axis perpendicular to the rod through one end.`,
+ vars:[V('M','M',d.mass,0.5,4,'mass of rod'),V('L','L',d.len,0.3,2,'length of rod')],
+ t:{k:'I',tex:'I',dim:d.inert,u:'kg·m²'},typed:'M L^2/3',ans:v=>v.M*v.L**2/3,ansTex:R`I=\tfrac13ML^2`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`I=\int r^2\,dm`,1,'The definition of rotational inertia for a continuous body.'],
+  [R`I=MR^2`,0,'That is a point mass (or thin hoop), with all the mass at one distance.'],
+  [R`I=\tfrac1{12}ML^2`,0,'That is the rod about its center, a different axis, and quoting it is not deriving.']]},
+ {q:'Express $dm$ in terms of position.',o:[
+  [R`dm=\frac ML\,dx`,1,'The rod is uniform, so its mass per length is $M/L$.'],
+  [R`dm=M\,dx`,0,'The units do not work: $dm$ must be a mass. Use the linear density $M/L$.'],
+  [R`dm=\frac Mx\,dx`,0,'The density of a uniform rod does not depend on $x$.']]},
+ {q:'Set up the integral with the right limits.',o:[
+  [R`I=\int_0^L x^2\frac ML\,dx`,1,'Measure $x$ from the axis at the end, so the rod runs from $0$ to $L$.'],
+  [R`I=\int_{-L/2}^{L/2} x^2\frac ML\,dx`,0,'Those limits put the axis at the center of the rod.']]}],
+ check:R`$\tfrac13ML^2$ is bigger than the center value $\tfrac1{12}ML^2$ because more mass sits far from the axis. The parallel-axis theorem agrees: $\tfrac1{12}ML^2+M(L/2)^2$.`},
+
+{id:'cm-roll',c:'CM',topic:'Rolling',title:'Rolling sphere down a hill',
+ prompt:R`A solid sphere of mass $M$ and radius $R$ rolls without slipping from rest down a hill of height $h$. Its rotational inertia about its center is $\tfrac25MR^2$. Derive an expression for its speed $v$ at the bottom.`,
+ vars:[V('M','M',d.mass,0.5,4,'mass of sphere'),V('R','R',d.len,0.05,0.3,'radius'),V('h','h',d.len,0.5,5,'height of hill'),g],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'sqrt(10 g h/7)',ans:v=>Math.sqrt(10*v.g*v.h/7),ansTex:R`v=\sqrt{\frac{10gh}{7}}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`K_i+U_i=K_f+U_f`,1,'Static friction does no work on an object rolling without slipping, so mechanical energy is conserved.'],
+  [R`v=\sqrt{2gh}`,0,'That ignores the energy that goes into spinning, and it is a result, not a principle.'],
+  [R`\sum F=Ma`,0,'Workable with torque too, but friction is an extra unknown. Energy is the direct route.']]},
+ {q:'Write the energies.',o:[
+  [R`Mgh=\tfrac12Mv^2+\tfrac12I\omega^2`,1,'A rolling object has translational and rotational kinetic energy.'],
+  [R`Mgh=\tfrac12Mv^2`,0,'This leaves out rotational kinetic energy.'],
+  [R`Mgh=\tfrac12I\omega^2`,0,'The center of mass moves too, so there is translational kinetic energy as well.']]},
+ {q:'Use the rolling condition.',o:[
+  [R`\omega=\frac vR\ \Rightarrow\ Mgh=\tfrac12Mv^2+\tfrac15Mv^2`,1,'Rolling without slipping: $v=\omega R$. Then $\tfrac12\cdot\tfrac25MR^2\cdot v^2/R^2=\tfrac15Mv^2$.'],
+  [R`\omega=vR\ \Rightarrow\ Mgh=\tfrac12Mv^2+\tfrac15Mv^2R^4`,0,'$v=\omega R$, so $\omega=v/R$; the units of $\omega=vR$ are wrong.']]}],
+ check:R`Slower than a frictionless slide ($\sqrt{2gh}$) because $\tfrac27$ of the energy goes into spin. Mass and radius cancel: every solid sphere ties.`},
+
+{id:'cm-pend',c:'CM',topic:'Oscillations',title:'Period of a swinging rod',
+ prompt:R`A uniform rod of mass $M$ and length $L$ swings with small amplitude about a pivot at one end. Its rotational inertia about the pivot is $\tfrac13ML^2$. Derive an expression for the period $T$ of oscillation.`,
+ vars:[V('M','M',d.mass,0.5,4,'mass of rod'),V('L','L',d.len,0.3,2,'length of rod'),g],
+ t:{k:'T',tex:'T',dim:d.time,u:'s'},typed:'2pi sqrt(2L/(3g))',ans:v=>2*Math.PI*Math.sqrt(2*v.L/(3*v.g)),ansTex:R`T=2\pi\sqrt{\frac{2L}{3g}}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\sum\tau=I\alpha`,1,'Find the restoring torque about the pivot and show it produces simple harmonic motion.'],
+  [R`T=2\pi\sqrt{\ell/g}`,0,'That is a simple pendulum with all its mass at the end. A rod’s mass is spread out.'],
+  [R`T=2\pi\sqrt{m/k}`,0,'There is no spring here.']]},
+ {q:'Write the torque equation at angle $\theta$.',o:[
+  [R`-Mg\frac L2\sin\theta=\tfrac13ML^2\frac{d^2\theta}{dt^2}`,1,'Gravity at the center of mass gives a torque back toward equilibrium, hence the minus sign.'],
+  [R`Mg\frac L2\sin\theta=\tfrac13ML^2\frac{d^2\theta}{dt^2}`,0,'Without the minus sign the torque pushes the rod away from equilibrium: no oscillation.']]},
+ {q:'Use the small-angle approximation.',o:[
+  [R`\frac{d^2\theta}{dt^2}=-\frac{3g}{2L}\theta`,1,'With $\sin\theta\approx\theta$ this has the SHM form $\ddot\theta=-\omega^2\theta$.'],
+  [R`\frac{d^2\theta}{dt^2}=-\frac{3g}{2L}`,0,'The angle must stay on the right: SHM needs acceleration proportional to displacement.']]},
+ {q:'Read off the period.',o:[
+  [R`\omega^2=\frac{3g}{2L},\quad T=\frac{2\pi}{\omega}`,1,'Compare with $\ddot\theta=-\omega^2\theta$.'],
+  [R`\omega=\frac{3g}{2L},\quad T=\frac{2\pi}{\omega}`,0,'The coefficient equals $\omega^2$, not $\omega$. Check the units: $g/L$ is 1/s².']]}],
+ check:R`Shorter than a simple pendulum of length $L$, since the rod’s mass sits closer to the pivot on average. Mass cancels.`},
+
+{id:'cm-escape',c:'CM',topic:'Gravitation',title:'Escape speed',
+ prompt:R`A projectile of mass $m$ is launched straight up from the surface of a planet of mass $M$ and radius $R$ with no atmosphere. Derive an expression for the minimum launch speed $v$ for it to escape the planet completely.`,
+ vars:[V('m','m',d.mass,1,10,'mass of projectile'),V('M','M',d.mass,1,10,'mass of planet'),V('R','R',d.len,1,10,'radius of planet'),G],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'sqrt(2G M/R)',ans:v=>Math.sqrt(2*v.G*v.M/v.R),ansTex:R`v=\sqrt{\frac{2GM}{R}}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`K_i+U_i=K_f+U_f`,1,'Only gravity acts, so mechanical energy is conserved, even though gravity changes with distance.'],
+  [R`\frac{GMm}{R^2}=\frac{mv^2}{R}`,0,'That gives the speed of a low circular orbit, not the speed to escape.'],
+  [R`v^2=v_0^2-2gh`,0,'The field weakens with distance, so $g$ is not constant over the trip.']]},
+ {q:'Substitute using the "just escapes" condition.',o:[
+  [R`\tfrac12mv^2-\frac{GMm}{R}=0+0`,1,'Just escaping means arriving at $r\to\infty$ (where $U=0$) with zero speed.'],
+  [R`\tfrac12mv^2+\frac{GMm}{R}=0`,0,'Gravitational potential energy is negative: $U=-GMm/r$. With a plus sign $v^2$ would be negative.'],
+  [R`\tfrac12mv^2-\frac{GMm}{R^2}=0`,0,'$GMm/R^2$ is a force. Potential energy goes as $1/r$.']]}],
+ check:R`Exactly $\sqrt2$ times the speed of a low orbit. The projectile’s mass cancels.`},
+
+{id:'cm-work',c:'CM',topic:'Work–energy',title:'Pushed by a growing force',
+ prompt:R`A block of mass $m$ starts from rest at $x=0$ on a frictionless surface. The net force on it is $F=Ax^2$ in the $+x$ direction, where $A$ is a positive constant. Derive an expression for the block's speed $v$ when it reaches $x=D$.`,
+ vars:[V('m','m',d.mass,0.5,4,'mass of block'),V('A','A',d.Ax2,1,10,'force constant'),V('D','D',d.len,0.5,3,'final position')],
+ t:{k:'v',tex:'v',dim:d.spd,u:U.spd},typed:'sqrt(2A D^3/(3m))',ans:v=>Math.sqrt(2*v.A*v.D**3/(3*v.m)),ansTex:R`v=\sqrt{\frac{2AD^3}{3m}}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`W_{\text{net}}=\Delta K`,1,'The work–energy theorem handles a force that depends on position.'],
+  [R`F=ma,\ v^2=2aD`,0,'That kinematics needs constant acceleration, but this force grows with $x$.'],
+  [R`W=FD`,0,'Only valid for a constant force.']]},
+ {q:'Find the work done by the force.',o:[
+  [R`W=\int_0^D F\,dx=\int_0^D Ax^2\,dx`,1,'For a variable force, work is the area under $F(x)$.'],
+  [R`W=(AD^2)D`,0,'That treats the force as if it were always at its final value.'],
+  [R`W=\frac{dF}{dx}\Big|_D=2AD`,0,'Work is the integral of force over distance, not the derivative.']]},
+ {q:'Apply the theorem.',o:[
+  [R`\frac{AD^3}{3}=\tfrac12mv^2-0`,1,'Evaluate the integral and use $K_i=0$, since it starts from rest.'],
+  [R`AD^3=\tfrac12mv^2`,0,'$\int x^2dx=x^3/3$.']]}],
+ check:R`Units: $A$ is N/m², so $AD^3$ is N·m = J. Doubling $D$ gives $2^{3/2}\approx2.8$ times the speed.`},
+
+{id:'ce-line',c:'CE',topic:"Gauss's law",title:'Field of a long line of charge',
+ prompt:R`A very long straight line carries uniform charge per unit length $\lambda$. Derive an expression for the magnitude of the electric field $E$ at a distance $r$ from the line.`,
+ vars:[V('lam',R`\lambda`,d.lam,1,5,'linear charge density',['λ','lambda']),V('r','r',d.len,0.5,3,'distance from line'),eps0,kC],
+ t:{k:'E',tex:'E',dim:d.Ef,u:'N/C'},typed:'lam/(2 pi eps0 r)',ans:v=>v.lam/(2*Math.PI*v.eps0*v.r),ansTex:R`E=\frac{\lambda}{2\pi\varepsilon_0 r}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\oint\vec E\cdot d\vec A=\frac{q_{\text{enc}}}{\varepsilon_0}`,1,"Gauss's law, because the line has cylindrical symmetry."],
+  [R`E=\frac{kq}{r^2}`,0,'That is the field of a point charge, not a line.'],
+  [R`\oint\vec B\cdot d\vec\ell=\mu_0I_{\text{enc}}`,0,"Ampère's law is for magnetic fields."]]},
+ {q:'Choose the Gaussian surface and evaluate both sides.',o:[
+  [R`E(2\pi r\ell)=\frac{\lambda\ell}{\varepsilon_0}`,1,'A coaxial cylinder of radius $r$ and length $\ell$: flux passes only through the curved side, and it encloses charge $\lambda\ell$.'],
+  [R`E(4\pi r^2)=\frac{\lambda\ell}{\varepsilon_0}`,0,'A sphere does not match the symmetry; $E$ is not constant or perpendicular over it.'],
+  [R`E(2\pi r\ell+2\pi r^2)=\frac{\lambda\ell}{\varepsilon_0}`,0,'No flux passes through the end caps: $\vec E$ points radially, parallel to them.']]}],
+ check:R`It falls as $1/r$, slower than a point charge’s $1/r^2$. Equivalent form: $2k\lambda/r$.`},
+
+{id:'ce-sphere',c:'CE',topic:"Gauss's law",title:'Field inside a charged ball',
+ prompt:R`A solid insulating sphere of radius $R$ carries total charge $Q$ spread uniformly through its volume. Derive an expression for the magnitude of the electric field $E$ at a distance $r$ from the center, where $r<R$.`,
+ vars:[V('Q','Q',d.chg,1,5,'total charge'),V('R','R',d.len,1.2,3,'radius of sphere'),V('r','r',d.len,0.2,1,'distance from center (inside)'),eps0,kC],
+ t:{k:'E',tex:'E',dim:d.Ef,u:'N/C'},typed:'Q r/(4 pi eps0 R^3)',ans:v=>v.Q*v.r/(4*Math.PI*v.eps0*v.R**3),ansTex:R`E=\frac{Qr}{4\pi\varepsilon_0R^3}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\oint\vec E\cdot d\vec A=\frac{q_{\text{enc}}}{\varepsilon_0}`,1,"Gauss's law, using a concentric spherical surface of radius $r$."],
+  [R`E=\frac{kQ}{r^2}`,0,'That holds outside the ball. Inside, not all of the charge is enclosed.'],
+  [R`E=0`,0,'The field is zero inside a conductor. This is an insulator with charge throughout.']]},
+ {q:'How much charge is enclosed?',o:[
+  [R`q_{\text{enc}}=Q\frac{r^3}{R^3}`,1,'The charge is uniform through the volume, so the enclosed share is the volume ratio.'],
+  [R`q_{\text{enc}}=Q`,0,'Only true when $r\ge R$.'],
+  [R`q_{\text{enc}}=Q\frac{r^2}{R^2}`,0,'That is an area ratio, but the charge fills the volume.']]},
+ {q:'Evaluate the flux.',o:[
+  [R`E(4\pi r^2)=\frac{Qr^3}{\varepsilon_0R^3}`,1,'By symmetry $E$ is radial and the same everywhere on the sphere.'],
+  [R`E(4\pi R^2)=\frac{Qr^3}{\varepsilon_0R^3}`,0,'The Gaussian surface has radius $r$, not $R$.']]}],
+ check:R`Zero at the center, growing linearly, and at $r=R$ it equals $kQ/R^2$, matching the outside field.`},
+
+{id:'ce-wire',c:'CE',topic:"Ampère's law",title:'Field inside a thick wire',
+ prompt:R`A long straight wire of radius $R$ carries current $I$ spread uniformly over its cross-section. Derive an expression for the magnitude of the magnetic field $B$ at a distance $r<R$ from the axis.`,
+ vars:[V('I','I',d.amp,1,10,'current'),V('R','R',d.len,1.2,3,'radius of wire'),V('r','r',d.len,0.2,1,'distance from axis (inside)'),mu0],
+ t:{k:'B',tex:'B',dim:d.B,u:'T'},typed:'mu0 I r/(2 pi R^2)',ans:v=>v.mu0*v.I*v.r/(2*Math.PI*v.R**2),ansTex:R`B=\frac{\mu_0Ir}{2\pi R^2}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\oint\vec B\cdot d\vec\ell=\mu_0I_{\text{enc}}`,1,"Ampère's law, with a circular path of radius $r$ around the axis."],
+  [R`B=\frac{\mu_0I}{2\pi r}`,0,'That is the field outside the wire, where all the current is enclosed.'],
+  [R`\oint\vec E\cdot d\vec A=\frac{q_{\text{enc}}}{\varepsilon_0}`,0,"Gauss's law is for electric fields."]]},
+ {q:'How much current is enclosed?',o:[
+  [R`I_{\text{enc}}=I\frac{r^2}{R^2}`,1,'Current is spread uniformly over the cross-sectional area, so use the area ratio.'],
+  [R`I_{\text{enc}}=I\frac{r^3}{R^3}`,0,'Current is spread over an area, not a volume.'],
+  [R`I_{\text{enc}}=I`,0,'Only for paths outside the wire.']]},
+ {q:'Evaluate the line integral.',o:[
+  [R`B(2\pi r)=\mu_0I\frac{r^2}{R^2}`,1,'By symmetry $B$ is tangent to the circle and constant around it.'],
+  [R`B(\pi r^2)=\mu_0I\frac{r^2}{R^2}`,0,'The line integral uses the path length (circumference), not the area.']]}],
+ check:R`Zero on the axis, growing linearly, and at $r=R$ it matches the outside field $\mu_0I/(2\pi R)$.`},
+
+{id:'ce-rc',c:'CE',topic:'RC circuits',title:'Charging current in an RC circuit',
+ prompt:R`An uncharged capacitor $C$ is connected in series with a resistor $R$ and a battery of EMF $\varepsilon$. The switch is closed at $t=0$. Derive an expression for the current $I$ as a function of time $t$.`,
+ vars:[V('emf',R`\varepsilon`,d.V,1,12,'EMF of battery',['ε']),V('R','R',d.ohm,1,3,'resistance'),V('C','C',d.cap,0.5,2,'capacitance'),V('t','t',d.time,0.1,2,'time')],
+ t:{k:'I',tex:'I',dim:d.amp,u:'A'},typed:'(emf/R) e^(-t/(R C))',ans:v=>v.emf/v.R*Math.exp(-v.t/(v.R*v.C)),ansTex:R`I=\frac{\varepsilon}{R}e^{-t/RC}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\varepsilon-IR-\frac qC=0`,1,"Kirchhoff's loop rule, including the capacitor's potential difference $q/C$."],
+  [R`\varepsilon=IR`,0,'That ignores the capacitor, whose potential difference grows as it charges.'],
+  [R`q=C\varepsilon`,0,'That is the final charge after a long time, not what happens along the way.']]},
+ {q:'Get an equation in the current alone.',o:[
+  [R`-R\frac{dI}{dt}-\frac IC=0`,1,'Differentiate in time: $\varepsilon$ is constant and $dq/dt=I$.'],
+  [R`-R\frac{dI}{dt}-\frac qC=0`,0,'$q$ changes too: the derivative of $q/C$ is $I/C$.']]},
+ {q:'Separate the variables, with the initial current.',o:[
+  [R`\int_{I_0}^{I}\frac{dI'}{I'}=-\frac1{RC}\int_0^t dt',\quad I_0=\frac{\varepsilon}{R}`,1,'At $t=0$ the empty capacitor has no potential difference, so all of $\varepsilon$ is across $R$.'],
+  [R`\int_{0}^{I}\frac{dI'}{I'}=-\frac1{RC}\int_0^t dt'`,0,'The current is largest at $t=0$, not zero: the lower limit is $\varepsilon/R$.']]}],
+ check:R`At $t=0$, $I=\varepsilon/R$; as $t\to\infty$, $I\to0$ as the capacitor fills. $RC$ has units of seconds.`,
+ hint:'Write the exponential as e^( ) or exp( ).'},
+
+{id:'ce-plates',c:'CE',topic:'Capacitance',title:'Parallel-plate capacitance',
+ prompt:R`Two parallel conducting plates, each of area $A$, are separated by a small distance $d$ in vacuum. Derive an expression for the capacitance $C$.`,
+ vars:[V('A','A',d.area,0.5,3,'area of each plate'),V('d','d',d.len,0.01,0.1,'plate separation'),eps0],
+ t:{k:'C',tex:'C',dim:d.cap,u:'F'},typed:'eps0 A/d',ans:v=>v.eps0*v.A/v.d,ansTex:R`C=\frac{\varepsilon_0A}{d}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`C=\frac{Q}{\Delta V}`,1,'The definition of capacitance: put $\pm Q$ on the plates, then find $\Delta V$.'],
+  [R`C=\frac{\varepsilon_0A}{d}`,0,'That is the result you are asked to derive.'],
+  [R`U=\tfrac12C(\Delta V)^2`,0,'Stored energy needs $C$ already; it does not help find it.']]},
+ {q:'Find the field between the plates.',o:[
+  [R`E=\frac{\sigma}{\varepsilon_0}=\frac{Q}{\varepsilon_0A}`,1,"Gauss's law with a pillbox at one plate (the field outside the plates is zero)."],
+  [R`E=\frac{\sigma}{2\varepsilon_0}`,0,'That is a single isolated sheet. Between two opposite plates the fields add to $\sigma/\varepsilon_0$.'],
+  [R`E=\frac{kQ}{d^2}`,0,'The plates are not point charges; the field between them is uniform.']]},
+ {q:'Find the potential difference.',o:[
+  [R`\Delta V=Ed=\frac{Qd}{\varepsilon_0A}`,1,'For a uniform field, $\Delta V=\int E\,dx=Ed$.'],
+  [R`\Delta V=\frac Ed`,0,'Potential difference is field times distance for a uniform field.']]}],
+ check:R`Bigger plates or a smaller gap store more charge per volt. Units: F = C²/(N·m), matching $\varepsilon_0\cdot$m²/m.`},
+
+{id:'ce-faraday',c:'CE',topic:"Faraday's law",title:'Induced electric field',
+ prompt:R`A uniform magnetic field fills a circular region of radius $R$ and is increasing at a constant rate $\beta=dB/dt$. Derive an expression for the magnitude of the induced electric field $E$ at a distance $r<R$ from the center.`,
+ vars:[V('beta',R`\beta`,d.dBdt,0.5,5,'rate of change of B',['β']),V('R','R',d.len,1.2,3,'radius of field region'),V('r','r',d.len,0.2,1,'distance from center (inside)')],
+ t:{k:'E',tex:'E',dim:d.Ef,u:'N/C'},typed:'r beta/2',ans:v=>v.r*v.beta/2,ansTex:R`E=\frac{r\beta}{2}`,
+ steps:[
+ {q:'Which fundamental relationship do you start from?',o:[
+  [R`\oint\vec E\cdot d\vec\ell=-\frac{d\Phi_B}{dt}`,1,"Faraday's law in integral form: a changing magnetic flux creates a circulating electric field."],
+  [R`\oint\vec E\cdot d\vec A=\frac{q_{\text{enc}}}{\varepsilon_0}`,0,'There is no charge here; this field has no source charges.'],
+  [R`\varepsilon=BLv`,0,'Nothing moves; the field itself changes.']]},
+ {q:'Evaluate both sides on a circle of radius $r$.',o:[
+  [R`E(2\pi r)=\pi r^2\frac{dB}{dt}`,1,'Only the flux through your path counts. With $r<R$ the field fills the whole circle, area $\pi r^2$.'],
+  [R`E(2\pi r)=\pi R^2\frac{dB}{dt}`,0,'That would be the flux for a path outside the region. Inside, the path encloses area $\pi r^2$.'],
+  [R`E(\pi r^2)=\pi r^2\frac{dB}{dt}`,0,'The left side is a line integral: field times circumference.']]}],
+ check:R`Zero at the center and growing linearly with $r$, just like the field inside a thick wire. Units: (T/s)·m = V/m.`}
+];
+
+// ---------- spot the error ----------
+const S=[
+{c:'P1',title:'Rough incline',prompt:R`Block of mass $m$ sliding down an incline of angle $\theta$ with kinetic friction coefficient $\mu$. Find $a$.`,
+ lines:[R`\sum F_\parallel=ma`,R`mg\sin\theta-f_k=ma`,R`f_k=\mu F_N=\mu mg`,R`a=g\sin\theta-\mu g`],bad:2,
+ why:R`On an incline the normal force is $mg\cos\theta$, not $mg$. Test: at $\theta=90^\circ$ (a vertical wall) there should be no friction, but this line still gives $\mu mg$.`,fix:R`f_k=\mu mg\cos\theta`},
+{c:'P1',title:'Projectile maximum height',prompt:R`A ball is launched with speed $v_0$ at angle $\theta$ above the horizontal. Find the maximum height $H$.`,
+ lines:[R`v_y^2=v_{0y}^2+2a_y\Delta y`,R`0=(v_0\cos\theta)^2-2gH`,R`H=\frac{v_0^2\cos^2\theta}{2g}`],bad:1,
+ why:R`For an angle above the horizontal the vertical component is $v_0\sin\theta$. Test: a straight-up launch ($\theta=90^\circ$) should give the greatest height, but this gives zero.`,fix:R`0=(v_0\sin\theta)^2-2gH`},
+{c:'P1',title:'Ballistic pendulum',prompt:R`Bullet $m$ at speed $v_0$ sticks in hanging block $M$. Find the rise $h$.`,
+ lines:[R`\tfrac12mv_0^2=\tfrac12(m+M)v^2`,R`v=v_0\sqrt{\frac{m}{m+M}}`,R`\tfrac12(m+M)v^2=(m+M)gh`,R`h=\frac{mv_0^2}{2g(m+M)}`],bad:0,
+ why:R`The bullet sticks, so the collision is perfectly inelastic and kinetic energy is not conserved. Use momentum for the collision.`,fix:R`mv_0=(m+M)v`},
+{c:'P1',title:'Atwood machine',prompt:R`Masses $m_1<m_2$ over an ideal pulley. Find $a$.`,
+ lines:[R`m_2g-T=m_2a`,R`T-m_1g=m_1a`,R`(m_2-m_1)g=(m_2-m_1)a`,R`a=g`],bad:2,
+ why:R`Adding the equations gives $(m_1+m_2)a$ on the right: both blocks are accelerated. The result $a=g$ would mean free fall whatever the masses, which is absurd.`,fix:R`(m_2-m_1)g=(m_1+m_2)a`},
+{c:'P2',title:'Radius in a magnetic field',prompt:R`Charge $q$, mass $m$, speed $v$, perpendicular to field $B$. Find $r$.`,
+ lines:[R`qvB=\frac{mv^2}{r}`,R`qB=\frac{mv}{r}`,R`r=\frac{qB}{mv}`],bad:2,
+ why:R`Algebra slip: from $qB=mv/r$, multiply by $r$ and divide by $qB$. A units check catches it: $qB/(mv)$ has units of 1/m.`,fix:R`r=\frac{mv}{qB}`},
+{c:'P2',title:'Stopping potential',prompt:R`Light of frequency $f$, work function $\phi$. Find $V_s$.`,
+ lines:[R`K_{\max}=hf-\phi`,R`K_{\max}=V_s`,R`V_s=hf-\phi`],bad:1,
+ why:R`A potential is energy per charge. The work done stopping an electron is $eV_s$; without $e$ the units do not match.`,fix:R`K_{\max}=eV_s`},
+{c:'CM',title:'Escape speed',prompt:R`Find the escape speed from a planet of mass $M$ and radius $R$.`,
+ lines:[R`K_i+U_i=K_f+U_f`,R`\tfrac12mv^2+\frac{GMm}{R}=0`,R`v^2=-\frac{2GM}{R}`],bad:1,
+ why:R`Gravitational potential energy is $U=-GMm/r$. The wrong sign leads to $v^2<0$, a clear sign that something earlier is broken.`,fix:R`\tfrac12mv^2-\frac{GMm}{R}=0`},
+{c:'CM',title:'Linear drag',prompt:R`Mass $m$, initial speed $v_0$, drag force $-bv$. Find $v(t)$.`,
+ lines:[R`\sum F=m\frac{dv}{dt}`,R`-bv=m\frac{dv}{dt}`,R`v=v_0-\frac{bv}{m}t`],bad:2,
+ why:R`This treats $a=-bv/m$ as constant, but it changes as $v$ changes, and $v$ appears on both sides. Separate the variables and integrate.`,fix:R`\int_{v_0}^{v}\frac{dv'}{v'}=-\frac bm\int_0^t dt'`},
+{c:'CE',title:'Inside a charged ball',prompt:R`Uniform ball, charge $Q$, radius $R$. Find $E$ at $r<R$.`,
+ lines:[R`\oint\vec E\cdot d\vec A=\frac{q_{\text{enc}}}{\varepsilon_0}`,R`E(4\pi r^2)=\frac{q_{\text{enc}}}{\varepsilon_0}`,R`q_{\text{enc}}=Q`,R`E=\frac{Q}{4\pi\varepsilon_0r^2}`],bad:2,
+ why:R`Inside the ball only the fraction $r^3/R^3$ of the charge is enclosed. Limiting case: this answer blows up at the center, where symmetry demands $E=0$.`,fix:R`q_{\text{enc}}=Q\frac{r^3}{R^3}`},
+{c:'CE',title:'RC charging',prompt:R`Uncharged $C$ in series with $R$ and EMF $\varepsilon$. Find $I(t)$.`,
+ lines:[R`\varepsilon-IR-\frac qC=0`,R`-R\frac{dI}{dt}-\frac IC=0`,R`\ln\frac{I}{I_0}=-\frac{t}{RC}`,R`I=\frac{\varepsilon}{R}e^{+t/RC}`],bad:3,
+ why:R`The sign of the exponent was lost when undoing the log. The current must die away as the capacitor fills, not grow without limit.`,fix:R`I=\frac{\varepsilon}{R}e^{-t/RC}`}
+];
+
+const COURSES={all:'All courses',P1:'Physics 1',P2:'Physics 2',CM:'C: Mechanics',CE:'C: E&M'};
+
+// ---------- math helpers ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tx=(s,disp)=>{try{return window.katex?katex.renderToString(s,{throwOnError:false,displayMode:!!disp}):'<code>'+esc(s)+'</code>'}catch(e){return '<code>'+esc(s)+'</code>'}};
+const md=s=>{const a=s.split('$');let o='';for(let i=0;i<a.length;i++){if(i%2){const m=(a[i+1]||'').match(/^[.,;:)]+/);if(m){o+='<span style="white-space:nowrap">'+tx(a[i])+esc(m[0])+'</span>';a[i+1]=a[i+1].slice(m[0].length)}else o+=tx(a[i])}else o+=esc(a[i])}return o};
+
+// ---------- expression parser ----------
+const FN={sqrt:Math.sqrt,sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,arcsin:Math.asin,acos:Math.acos,arccos:Math.acos,atan:Math.atan,arctan:Math.atan,exp:Math.exp,ln:Math.log};
+function namesFor(p){
+  const m=new Map();
+  for(const v of p.vars){m.set(v.k,v.k);for(const a of v.al)m.set(a,v.k)}
+  m.set('pi','pi');m.set('π','pi');
+  if(!m.has('e'))m.set('e','E_');
+  return m;
+}
+function tokenize(str,p){
+  const names=namesFor(p),fns=Object.keys(FN);
+  const all=[...names.keys(),...fns].sort((a,b)=>b.length-a.length);
+  const out=[];let i=0;
+  str=str.replace(/−/g,'-').replace(/[·×⋅]/g,'*').replace(/\*\*/g,'^').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,'sqrt');
+  while(i<str.length){
+    const c=str[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){const m=str.slice(i).match(/^\d*\.?\d+|^\d+\./);if(!m)throw{msg:'Stray "."'};out.push({t:'num',v:parseFloat(m[0])});i+=m[0].length;continue}
+    if('+-*/^()'.includes(c)){out.push({t:'op',v:c});i++;continue}
+    if(/[A-Za-z_Ͱ-Ͽ]/.test(c)){
+      const hit=all.find(n=>str.startsWith(n,i));
+      if(hit){
+        if(FN[hit]&&!names.has(hit))out.push({t:'fn',f:hit});else out.push({t:'id',k:names.get(hit)});
+        i+=hit.length;
+        continue;
+      }
+      const m=str.slice(i).match(/^[A-Za-z_Ͱ-Ͽ][\wͰ-Ͽ]*/);
+      throw{unknown:m[0]};
+    }
+    throw{msg:'I don’t recognise "'+c+'"'};
+  }
+  return out;
+}
+function parse(str,p){
+  const tk=tokenize(str,p);let i=0;
+  if(!tk.length)throw{msg:'Type an expression'};
+  const peek=()=>tk[i],isOp=v=>tk[i]&&tk[i].t==='op'&&tk[i].v===v;
+  const starts=()=>{const t=tk[i];return t&&(t.t==='num'||t.t==='id'||t.t==='fn'||(t.t==='op'&&t.v==='('))};
+  function expr(){let a=term();while(isOp('+')||isOp('-')){const o=tk[i++].v;a={t:o,a,b:term()}}return a}
+  function term(){let a=unary();for(;;){if(isOp('*')||isOp('/')){const o=tk[i++].v;a={t:o,a,b:unary()}}else if(starts()){a={t:'*',a,b:power()}}else return a}}
+  function unary(){if(isOp('-')){i++;return{t:'neg',a:unary()}}if(isOp('+')){i++;return unary()}return power()}
+  function power(){const b=primary();if(isOp('^')){i++;return{t:'^',a:b,b:unary()}}return b}
+  function primary(){
+    const t=peek();if(!t)throw{msg:'Expression ends too soon'};
+    if(t.t==='num'){i++;return{t:'n',v:t.v}}
+    if(t.t==='id'){i++;return{t:'id',k:t.k}}
+    if(t.t==='fn'){i++;const a=isOp('(')?primary():power();return{t:'fn',f:t.f,a}}
+    if(isOp('(')){i++;const e=expr();if(!isOp(')'))throw{msg:'Missing ")"'};i++;return{t:'()',a:e}}
+    throw{msg:'Unexpected "'+t.v+'"'};
+  }
+  const e=expr();
+  if(i<tk.length)throw{msg:tk[i].v===')'?'Extra ")"':'Unexpected "'+(tk[i].v??'')+'"'};
+  return e;
+}
+function ev(n,env){
+  switch(n.t){
+    case 'n':return n.v;case 'id':return n.k==='pi'?Math.PI:n.k==='E_'?Math.E:env[n.k];
+    case '()':return ev(n.a,env);case 'neg':return -ev(n.a,env);
+    case '+':return ev(n.a,env)+ev(n.b,env);case '-':return ev(n.a,env)-ev(n.b,env);
+    case '*':return ev(n.a,env)*ev(n.b,env);case '/':return ev(n.a,env)/ev(n.b,env);
+    case '^':return Math.pow(ev(n.a,env),ev(n.b,env));case 'fn':return FN[n.f](ev(n.a,env));
+  }
+}
+function toTex(n,p){
+  const sym=k=>k==='pi'?R`\pi`:k==='E_'?'e':(p.vars.find(v=>v.k===k)||{tex:k}).tex;
+  const un=x=>x.t==='()'?un(x.a):x;
+  const wrap=(x,need)=>need?R`\left(`+toTex(un(x),p)+R`\right)`:toTex(x,p);
+  const lo=x=>{x=un(x);return x.t==='+'||x.t==='-'};
+  switch(n.t){
+    case 'n':return String(n.v);case 'id':return sym(n.k);
+    case '()':return R`\left(`+toTex(n.a,p)+R`\right)`;
+    case 'neg':return '-'+wrap(n.a,lo(n.a));
+    case '+':return toTex(n.a,p)+'+'+toTex(n.b,p);
+    case '-':return toTex(n.a,p)+'-'+wrap(n.b,lo(n.b));
+    case '*':{const b=un(n.b);const dot=b.t==='n'||b.t==='neg';return wrap(n.a,lo(n.a))+(dot?R`\cdot `:' ')+wrap(n.b,lo(n.b)||b.t==='neg')}
+    case '/':return R`\frac{`+toTex(un(n.a),p)+'}{'+toTex(un(n.b),p)+'}';
+    case '^':{const a=un(n.a);const at=a.t==='id'||a.t==='n';return (at?toTex(a,p):R`\left(`+toTex(a,p)+R`\right)`)+'^{'+toTex(un(n.b),p)+'}'}
+    case 'fn':{const a=toTex(un(n.a),p);
+      if(n.f==='sqrt')return R`\sqrt{`+a+'}';if(n.f==='exp')return 'e^{'+a+'}';
+      const nm={asin:R`\sin^{-1}`,arcsin:R`\sin^{-1}`,acos:R`\cos^{-1}`,arccos:R`\cos^{-1}`,atan:R`\tan^{-1}`,arctan:R`\tan^{-1}`}[n.f]||'\\'+n.f;
+      return nm+R`\left(`+a+R`\right)`}
+  }
+}
+
+// ---------- answer checking ----------
+function sample(p,scale){
+  const env={};
+  for(const v of p.vars)if(!v.der){let x=v.lo+Math.random()*(v.hi-v.lo);if(scale)x*=v.dim.reduce((s,e,j)=>s*scale[j]**e,1);env[v.k]=x}
+  for(const v of p.vars)if(v.der)env[v.k]=v.der(env);
+  return env;
+}
+const close=(a,b,tol=1e-7)=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=tol*Math.max(Math.abs(a),Math.abs(b),1e-300);
+function nice(r){
+  if(close(r,Math.PI))return 'π';if(close(r,1/Math.PI))return '1/π';
+  for(let den=1;den<=12;den++){const num=r*den;if(Math.abs(num-Math.round(num))<1e-6&&Math.round(num)!==0)return den===1?String(Math.round(num)):Math.round(num)+'/'+den}
+  if(close(r*r,2))return '√2';if(close(r*r,0.5))return '1/√2';
+  return r.toPrecision(3);
+}
+function check(p,str){
+  let ast;
+  try{ast=parse(str,p)}catch(e){
+    if(e.unknown){
+      const u=e.unknown,tk=[p.t.k,...(p.t.al||[])];
+      if(tk.includes(u))return{ok:false,msg:`Your answer still contains $${p.t.tex}$, the quantity you are solving for. Solve for it so that only given quantities appear.`};
+      const allowed=p.vars.map(v=>'$'+v.tex+'$').join(', ');
+      return{ok:false,msg:`"${esc(u)}" is not one of the given quantities. Intermediate quantities (normal force, tension, acceleration, current…) must be replaced. You may use: ${allowed}.`};
+    }
+    return{ok:false,msg:esc(e.msg||'Could not read that expression')};
+  }
+  const pts=Array.from({length:8},()=>sample(p));
+  const s=pts.map(e=>ev(ast,e)),c=pts.map(e=>p.ans(e));
+  if(s.every((x,i)=>close(x,c[i])))return{ok:true,ast};
+  if(s.some(x=>!isFinite(x)))return{ok:false,msg:'Your expression is undefined for typical values (a square root of a negative, an inverse sine of a number above 1, or a division by zero). Check your signs and fractions.'};
+  const r=s.map((x,i)=>x/c[i]);
+  if(r.every(x=>close(x,r[0],1e-6))){
+    if(close(r[0],-1))return{ok:false,msg:'Right form, wrong sign. The question asks for a magnitude, or a sign slipped in a substitution.'};
+    return{ok:false,msg:`Right form, but off by a factor of ${nice(r[0])}. Look for a dropped ½, 2, π or a wrong fraction like ⅓.`};
+  }
+  if(s.every((x,i)=>close(x,c[i]*c[i],1e-6)))return{ok:false,msg:'This is the square of the answer: you are missing a square root.'};
+  if(s.every((x,i)=>close(x*x,c[i],1e-6)))return{ok:false,msg:'You took one square root too many.'};
+  const prod=s.map((x,i)=>x*c[i]);
+  if(prod.every(x=>close(x,prod[0],1e-6)))return{ok:false,msg:'Your answer looks upside down: check which side of the fraction each quantity belongs on.'};
+  // units: rescale base units and compare how the answer scales
+  const sc=[1.7,2.3,1.3,2.9],base=sample(p);
+  const scaled={};for(const v of p.vars)if(!v.der)scaled[v.k]=base[v.k]*v.dim.reduce((m,e,j)=>m*sc[j]**e,1);
+  for(const v of p.vars)if(v.der)scaled[v.k]=v.der(scaled);
+  const want=p.t.dim.reduce((m,e,j)=>m*sc[j]**e,1),got=ev(ast,scaled)/ev(ast,base);
+  if(!close(got,want,1e-6))return{ok:false,msg:`The units don't work out: your expression does not come out in ${esc(p.t.u)}. A units check would catch this on the exam too.`};
+  // which variable's dependence is off?
+  for(const v of p.vars){if(v.der)continue;
+    const e1=sample(p),e2={...e1};e2[v.k]*=1.37;for(const w of p.vars)if(w.der)e2[w.k]=w.der(e2);
+    if(!close(ev(ast,e2)/ev(ast,e1),p.ans(e2)/p.ans(e1),1e-6))return{ok:false,msg:`Units check out, but the way your answer depends on $${v.tex}$ is not right. Re-check the substitution where $${v.tex}$ enters.`};
+  }
+  return{ok:false,msg:'Units check out, but the expression is not equivalent. Re-check each substitution.'};
+}
+
+// ---------- state ----------
+const KEY='ap-derive-v1';
+let prog={};try{prog=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+let ui={course:'all',pid:P[0].id,guided:true,spot:0};
+try{Object.assign(ui,JSON.parse(localStorage.getItem(KEY+'-ui')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog));localStorage.setItem(KEY+'-ui',JSON.stringify(ui))}catch(e){}};
+let run=null,spotState={};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newRun(p){run={pid:p.id,step:0,first:[],tried:[],order:shuffle(p.steps[0].o.map((_,i)=>i)),last:null,done:false,revealed:false,finalTries:0,fmsg:null,input:''};
+  if(!ui.guided){run.step=p.steps.length}}
+const cur=()=>P.find(p=>p.id===ui.pid)||P[0];
+const visible=()=>P.filter(p=>ui.course==='all'||p.c===ui.course);
+
+// ---------- rendering ----------
+const main=document.getElementById('main');
+function meter(){
+  const n=P.filter(p=>prog[p.id]&&prog[p.id].done).length;
+  const pts=P.reduce((s,p)=>s+(prog[p.id]?prog[p.id].best:0),0),max=P.reduce((s,p)=>s+p.steps.length+1,0);
+  document.getElementById('meter').innerHTML=`<b>${n} of ${P.length}</b>derivations finished · ${pts}/${max} points<div class="bar"><i style="width:${(100*n/P.length).toFixed(1)}%"></i></div>`;
+}
+function chips(){return `<div class="chips" role="group" aria-label="Course">${Object.entries(COURSES).map(([k,v])=>`<button class="chip" data-course="${k}" aria-pressed="${ui.course===k}">${v}</button>`).join('')}`}
+function practice(){
+  const vis=visible();if(!vis.some(p=>p.id===ui.pid))ui.pid=vis[0].id;
+  const p=cur();if(!run||run.pid!==p.id)newRun(p);
+  const list=vis.map(q=>{const g=prog[q.id];const cls=g&&g.done?(g.best===q.steps.length+1?'done':'part'):'';
+    return `<button class="item" data-pid="${q.id}" ${q.id===p.id?'aria-current="true"':''}><span class="dot ${cls}">${g&&g.done?(cls==='done'?'✓':g.best):''}</span><span>${esc(q.title)}<small>${COURSES[q.c]} · ${esc(q.topic)}</small></span></button>`}).join('');
+  main.innerHTML=chips()+`<label class="toggle"><input type="checkbox" id="guided" ${ui.guided?'checked':''}> Guided steps</label></div>
+  <div class="cols"><div class="list" aria-label="Problems">${list}</div><article class="sheet" id="sheet">${sheet(p)}</article></div>`;
+  bindInput(p);
+}
+function sheet(p){
+  const giv=p.vars.map(v=>`<span class="giv ${v.c?'c':''}">${tx(v.tex)} ${esc(v.label)}<kbd>${esc(v.k)}</kbd></span>`).join('');
+  const shown=ui.guided||run.done?p.steps.slice(0,run.step):[];
+  const lines=shown.map((s,i)=>{const o=s.o.find(x=>x[1]);const f=run.first[i];
+    return `<div class="ln ${run.fresh&&i===run.step-1?'new':''}"><span class="n">${i+1}</span><div class="m">${tx(o[0])}</div><span class="pen ${f?'':'miss'}">${f?'✓ +1':'✓'}</span><p class="note">${md(o[2])}</p></div>`}).join('');
+  let body='';
+  if(run.done){
+    const max=p.steps.length+1,pts=run.pts;
+    const sol=!ui.guided?p.steps.map((s,i)=>{const o=s.o.find(x=>x[1]);return `<div class="ln"><span class="n">${i+1}</span><div class="m">${tx(o[0])}</div><span></span><p class="note">${md(o[2])}</p></div>`}).join(''):'';
+    body=`${sol}<div class="final">${tx(p.ansTex)}</div>
+    <div class="score"><span class="pen">${ui.guided?pts+' / '+max:(run.revealed?'shown':'✓ correct')}</span><span class="muted">${ui.guided?'One point for each step right on the first try, one for a correct final answer without revealing it.':'Answer-only mode: the full derivation is shown above.'}</span></div>
+    <div class="check"><b>Sanity check.</b> ${md(p.check)}</div>
+    <div class="row"><button class="btn" data-act="next">Next derivation</button><button class="btn ghost" data-act="retry">Try again</button></div>`;
+  }else if(run.step<p.steps.length){
+    const s=p.steps[run.step];
+    const opts=run.order.map(i=>{const o=s.o[i],bad=run.tried.includes(i);return `<button class="opt ${bad?'bad':''}" data-opt="${i}" ${bad?'disabled aria-disabled="true"':''}>${tx(o[0])}</button>`}).join('');
+    const fb=run.last!=null?`<div class="fb no" role="status">✗ ${md(s.o[run.last][2])}</div>`:'';
+    body=`<div class="ask"><p class="q">Step ${run.step+1} of ${p.steps.length}: ${md(s.q)}</p><div class="opts">${opts}</div>${fb}
+    <div class="row"><button class="btn ghost" data-act="show">Show me this step</button></div></div>`;
+  }else{
+    const keys=p.vars.map(v=>`<button class="key" data-ins="${esc(v.k)}" aria-label="insert ${esc(v.label)}">${tx(v.tex)}</button>`).join('')+
+      ['sqrt(','^','(',')','/','*','pi','sin(','cos(','tan('].concat(p.hint&&p.hint.includes('e^')?['e^(']:[]).concat(p.hint&&p.hint.includes('asin')?['asin(']:[]).map(k=>`<button class="key" data-ins="${esc(k)}">${esc(k)}</button>`).join('');
+    body=`<div class="ask"><p class="q">${ui.guided?'Now solve for':'Derive, then type'} ${tx(p.t.tex)} using only the given quantities.</p>
+    <div class="ansrow"><label for="ans">${tx(p.t.tex+'=')}</label><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. ${esc(p.vars[0].k)}*…" value="${esc(run.input)}"></div>
+    <div class="pv" id="pv" aria-live="polite"></div>
+    <div class="keys">${keys}</div>
+    <p class="muted">Type names as shown on the givens (${p.vars.map(v=>esc(v.k)).join(', ')}). ${esc(p.hint||'')} Multiplication can be implied: 2gh means 2·g·h.</p>
+    ${run.fmsg?`<div class="fb no" role="status">✗ ${run.fmsg}</div>`:''}
+    <div class="row"><button class="btn" data-act="check">Check answer</button><button class="btn ghost" data-act="reveal">Reveal answer</button></div></div>`;
+  }
+  return `<span class="tag">${COURSES[p.c]}</span><span class="tag">${esc(p.topic)}</span>
+  <h2>${esc(p.title)}</h2><p class="prompt">${md(p.prompt)}</p>
+  <div class="givens">${giv}</div>
+  <div class="work"><div class="ln"><span class="n"></span><div class="m">Find ${tx(p.t.tex)}</div><span></span></div>${lines}${body}</div>`;
+}
+function preview(p){
+  const pv=document.getElementById('pv'),inp=document.getElementById('ans');if(!pv||!inp)return;
+  run.input=inp.value;
+  if(!inp.value.trim()){pv.innerHTML='<small>Your answer will appear here as you type.</small>';return}
+  try{pv.innerHTML=tx(p.t.tex+'='+toTex(parse(inp.value,p),p),true)}catch(e){pv.innerHTML='<small>'+(e.unknown?'Unknown name: '+esc(e.unknown):esc(e.msg||''))+'</small>'}
+}
+function bindInput(p){const inp=document.getElementById('ans');if(!inp)return;preview(p);
+  inp.addEventListener('input',()=>preview(p));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('check')}});}
+function rerender(){const p=cur();document.getElementById('sheet').innerHTML=sheet(p);run.fresh=false;bindInput(p)}
+function finish(p){
+  run.done=true;
+  run.pts=run.first.filter(Boolean).length+(run.revealed?0:1);
+  const g=prog[p.id]||{best:0};g.done=true;if(ui.guided)g.best=Math.max(g.best,run.pts);else if(!run.revealed)g.best=Math.max(g.best,1);
+  prog[p.id]=g;save();meter();
+}
+function act(a,el){
+  const p=cur();
+  if(a==='opt'){
+    const i=+el.dataset.opt,s=p.steps[run.step];
+    if(s.o[i][1]){run.first[run.step]=run.tried.length===0;run.step++;run.fresh=true;run.tried=[];run.last=null;
+      if(run.step<p.steps.length)run.order=shuffle(p.steps[run.step].o.map((_,k)=>k));}
+    else{run.tried.push(i);run.last=i}
+    rerender();
+    if(s.o[i][1]){const f=document.querySelector('.ask .opt,#ans');if(f)f.focus({preventScroll:true})}
+  }else if(a==='show'){run.first[run.step]=false;run.step++;run.fresh=true;run.tried=[];run.last=null;if(run.step<p.steps.length)run.order=shuffle(p.steps[run.step].o.map((_,k)=>k));rerender()}
+  else if(a==='check'){const v=(document.getElementById('ans')||{}).value||'';const r=check(p,v);run.finalTries++;
+    if(r.ok){run.fmsg=null;if(!ui.guided)run.step=p.steps.length;finish(p)}else run.fmsg=r.msg;rerender();
+    if(!r.ok){const f=document.getElementById('ans');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}}
+  else if(a==='reveal'){run.revealed=true;run.input=p.typed;run.fmsg=null;finish(p);rerender()}
+  else if(a==='next'){const vis=visible();const k=vis.findIndex(q=>q.id===p.id);const nx=vis.find((q,j)=>j>k&&!(prog[q.id]&&prog[q.id].done))||vis[(k+1)%vis.length];ui.pid=nx.id;run=null;save();practice();document.getElementById('sheet').scrollIntoView({block:'start'})}
+  else if(a==='retry'){newRun(p);rerender()}
+}
+
+function spot(){
+  const vis=S.filter(s=>ui.course==='all'||s.c===ui.course);
+  if(!vis.length){main.innerHTML=chips()+'</div><p>No items for this course yet.</p>';return}
+  ui.spot=Math.min(ui.spot,vis.length-1);const it=vis[ui.spot],key=S.indexOf(it),st=spotState[key]||{picked:[]};
+  const solved=st.picked.includes(it.bad);
+  const lines=it.lines.map((l,i)=>{const cls=st.picked.includes(i)?(i===it.bad?'right':'wrong'):'';
+    return `<button class="ln ${cls}" data-line="${i}" ${solved?'disabled':''}><span class="n">${i+1}</span><span class="m">${tx(l)}</span><span class="pen">${st.picked.includes(i)?(i===it.bad?'← error':'✓ fine'):''}</span></button>`}).join('');
+  main.innerHTML=chips()+`</div><div class="twocol"><article class="sheet spot">
+   <span class="tag">${COURSES[it.c]}</span><span class="tag">${ui.spot+1} of ${vis.length}</span>
+   <h2>${esc(it.title)}</h2><p class="prompt">${md(it.prompt)}</p>
+   <p class="q">A student wrote this derivation. Tap the first line that is wrong.</p>
+   <div class="work">${lines}</div>
+   ${solved?`<div class="check"><b>${st.picked.length===1?'Found it first try.':'Found it.'}</b> ${md(it.why)}</div><p class="q">Corrected line:</p><div class="final">${tx(it.fix)}</div>`:(st.picked.length?'<div class="fb no" role="status">That line is fine. Keep looking.</div>':'')}
+   <div class="row"><button class="btn ghost" data-sp="-1" ${ui.spot===0?'disabled':''}>Previous</button><button class="btn" data-sp="1" ${ui.spot===vis.length-1?'disabled':''}>Next</button></div>
+  </article><div class="prose"><h3>How to hunt for the slip</h3>
+  <p>Read each line and ask whether it follows from the line before. Three quick tests catch most errors:</p>
+  <ul><li><b>Units.</b> Every term in an equation must have the same units.</li>
+  <li><b>Limiting cases.</b> Push an angle to 0° or 90°, a mass to 0, a distance to ∞. Does the line still make sense?</li>
+  <li><b>Signs.</b> Does friction oppose motion? Is gravitational potential energy negative? Should the quantity grow or decay?</li></ul>
+  <p>On the exam, a later line that follows correctly from an earlier mistake can still earn credit, but only if the earlier line is visible. Always show the line you started from.</p></div></div>`;
+}
+
+function method(){
+  main.innerHTML=`<div class="twocol"><div class="prose">
+  <h2>"Derive" means show the physics, not just the answer</h2>
+  <p>When an AP free-response question says <i>derive an expression</i>, the score comes from the path. Start from a fundamental relationship, substitute what fits this situation, and finish with an answer that uses only the quantities given and physical constants. A correct final expression with no starting principle usually earns little credit.</p>
+  <ol class="steps">
+   <li><div><b>Name the principle.</b>Is something conserved (energy, momentum, angular momentum, charge)? Is something accelerating or in equilibrium (Newton's second law, torques)? A field with symmetry (Gauss, Ampère)? A changing flux (Faraday)?</div></li>
+   <li><div><b>Write it in general form.</b>Exactly as it appears on the equation sheet, e.g. ${tx(R`K_i+U_i=K_f+U_f`)} or ${tx(R`\sum F=ma`)}.</div></li>
+   <li><div><b>Substitute for this situation, one line at a time.</b>Which terms are zero? Which forces act, and which components? What does "starts from rest", "maximum" or "just barely" mean here?</div></li>
+   <li><div><b>Solve symbolically.</b>No numbers. Replace every intermediate quantity (${tx('F_N')}, ${tx('T')}, ${tx('f')}, ${tx('a')}) with given quantities. Box the final answer.</div></li>
+   <li><div><b>Check it.</b>Units, signs, and limiting cases: let an angle go to 0 or 90°, a mass go to 0, a distance go to infinity.</div></li>
+  </ol>
+  <h3>What graders usually look for</h3>
+  <p>A typical derivation part is worth about three points: one for a correct starting equation that suits the situation, one for correct substitutions (the right forces, energies and components), and one for a final answer consistent with that work and written in terms of the given quantities. Exact allocations differ by question; this is the common pattern in published scoring guidelines.</p>
+  <h3>Common ways to lose points</h3>
+  <ul>
+   <li>Starting from a memorised result (${tx(R`v=\sqrt{2gh}`)}, ${tx(R`r=mv/qB`)}) instead of a principle.</li>
+   <li>Plugging in numbers when the question asks for an expression.</li>
+   <li>Leaving an unknown in the answer: ${tx('F_N')}, ${tx('T')}, ${tx('a')}, or the quantity you were solving for.</li>
+   <li>Using the wrong component: ${tx(R`\sin`)} where ${tx(R`\cos`)} belongs.</li>
+   <li>Using energy conservation across a collision where objects stick together.</li>
+   <li>Drawing "centrifugal force" or ${tx(R`mv^2/r`)} as a force on a free-body diagram.</li>
+   <li>Dropping signs, such as ${tx(R`U_g=-GMm/r`)}.</li>
+  </ul></div>
+  <div class="prose"><h3>Translate the words into equations</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>The question says</th><th>Which means</th></tr></thead><tbody>
+  ${[['starts from rest',R`v_0=0,\ K_i=0`],['maximum height (projectile)',R`v_y=0`],['just barely loses contact',R`F_N=0`],['about to slip',R`f_s=\mu_sF_N`],['terminal velocity',R`a=0`],['objects stick together',R`\text{momentum only, not } K`],['rolls without slipping',R`v=\omega R`],['just escapes',R`K_f=0,\ r\to\infty`],['small angle',R`\sin\theta\approx\theta`],['very long wire or line',R`\text{cylindrical symmetry}`],['after a long time (RC)',R`I=0,\ q=C\varepsilon`],['immediately after closing (RC)',R`q=0,\ I=\varepsilon/R`]].map(r=>`<tr><td data-l="The question says">${esc(r[0])}</td><td data-l="Which means">${tx(r[1])}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h3>Derive, calculate or justify?</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Verb</th><th>What earns credit</th></tr></thead><tbody>
+   <tr><td data-l="Verb"><b>Derive</b></td><td data-l="What earns credit">Symbolic work from a fundamental equation to an expression in the given quantities.</td></tr>
+   <tr><td data-l="Verb"><b>Calculate</b></td><td data-l="What earns credit">A number with units, with the equation and substitution shown.</td></tr>
+   <tr><td data-l="Verb"><b>Justify / explain</b></td><td data-l="What earns credit">Reasoning in words that names a physics principle and connects it to the situation.</td></tr>
+  </tbody></table></div>
+  <p class="muted">Practise all three in the Derive tab: guided steps build the habit of stating the principle first; switch off guided steps to derive on paper and only check the final expression.</p></div></div>`;
+}
+
+const EQ=[
+ ['Kinematics','P1 · CM',[R`v_x=v_{x0}+a_xt`,R`x=x_0+v_{x0}t+\tfrac12a_xt^2`,R`v_x^2=v_{x0}^2+2a_x(x-x_0)`]],
+ ['Forces','P1 · CM',[R`\sum\vec F=m\vec a`,R`|f|\le\mu|F_N|`,R`F_s=-kx`,R`a_c=\frac{v^2}{r}`]],
+ ['Energy','P1 · CM',[R`K=\tfrac12mv^2`,R`\Delta U_g=mg\Delta y`,R`U_s=\tfrac12kx^2`,R`W=Fd\cos\theta\quad\big(W=\textstyle\int\vec F\cdot d\vec r\big)`,R`P=\frac{\Delta E}{\Delta t}`]],
+ ['Momentum','P1 · CM',[R`\vec p=m\vec v`,R`\vec J=\vec F\Delta t=\Delta\vec p`]],
+ ['Rotation','P1 · CM',[R`\tau=rF\sin\theta`,R`\sum\tau=I\alpha`,R`K=\tfrac12I\omega^2`,R`L=I\omega`,R`v=r\omega`,R`I=\textstyle\int r^2\,dm`]],
+ ['Gravitation','P1 · CM',[R`F_g=\frac{Gm_1m_2}{r^2}`,R`U_G=-\frac{Gm_1m_2}{r}`]],
+ ['Oscillations','P1 · CM',[R`T=\frac{2\pi}{\omega}=\frac1f`,R`T_s=2\pi\sqrt{\frac mk}`,R`T_p=2\pi\sqrt{\frac{\ell}{g}}`,R`x=A\cos(\omega t)`]],
+ ['Electric force and potential','P2 · CE',[R`F_E=\frac{kq_1q_2}{r^2}`,R`\vec E=\frac{\vec F_E}{q}`,R`\Delta U_E=q\Delta V`,R`|E|=\frac{|\Delta V|}{d}`,R`C=\frac{Q}{\Delta V}`]],
+ ['Circuits','P2 · CE',[R`I=\frac{\Delta V}{R}`,R`P=I\Delta V`,R`R_s=\sum R_i`,R`\frac1{R_p}=\sum\frac1{R_i}`,R`\tau=RC`]],
+ ['Magnetism and induction','P2 · CE',[R`F_B=qvB\sin\theta`,R`F_B=I\ell B\sin\theta`,R`B=\frac{\mu_0I}{2\pi r}`,R`\Phi_B=BA\cos\theta`,R`\varepsilon=-\frac{\Delta\Phi_B}{\Delta t}`]],
+ ['Optics and modern','P2',[R`n_1\sin\theta_1=n_2\sin\theta_2`,R`\frac1f=\frac1{s_o}+\frac1{s_i}`,R`E=hf`,R`K_{\max}=hf-\phi`]],
+ ['Field laws (calculus)','CE',[R`\oint\vec E\cdot d\vec A=\frac{q_{\text{enc}}}{\varepsilon_0}`,R`\oint\vec B\cdot d\vec\ell=\mu_0I_{\text{enc}}`,R`\oint\vec E\cdot d\vec\ell=-\frac{d\Phi_B}{dt}`,R`\Delta V=-\int\vec E\cdot d\vec r`]]
+];
+function sheetTab(){
+  main.innerHTML=`<p class="prose">Every derivation should start from one of these. They are the relationships your course's equation sheet gives you, in a slightly condensed form; always check the official sheet for your exam year.</p>
+  <div class="eqs">${EQ.map(([h,c,eqs])=>`<section class="eqc"><h4>${esc(h)} <span class="tag">${esc(c)}</span></h4>${eqs.map(e=>`<div>${tx(e)}</div>`).join('')}</section>`).join('')}</div>`;
+}
+
+const VIEWS={practice,spot,method,sheet:sheetTab};
+function route(){
+  let v=location.hash.slice(1);if(!VIEWS[v])v='practice';
+  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+  VIEWS[v]();
+}
+main.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.course){ui.course=b.dataset.course;ui.spot=0;run=null;save();route();return}
+  if(b.dataset.pid){ui.pid=b.dataset.pid;run=null;save();practice();if(innerWidth<860)document.getElementById('sheet').scrollIntoView({block:'start'});return}
+  if(b.dataset.opt!==undefined){act('opt',b);return}
+  if(b.dataset.act){act(b.dataset.act,b);return}
+  if(b.dataset.ins!==undefined){const inp=document.getElementById('ans');if(!inp)return;const s=inp.selectionStart??inp.value.length,t=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+b.dataset.ins+inp.value.slice(t);inp.focus();const pos=s+b.dataset.ins.length;inp.setSelectionRange(pos,pos);preview(cur());return}
+  if(b.dataset.line!==undefined){const vis=S.filter(s=>ui.course==='all'||s.c===ui.course),key=S.indexOf(vis[ui.spot]);const st=spotState[key]||(spotState[key]={picked:[]});const i=+b.dataset.line;if(!st.picked.includes(i))st.picked.push(i);spot();return}
+  if(b.dataset.sp){ui.spot+=+b.dataset.sp;save();spot();return}
+});
+main.addEventListener('change',e=>{if(e.target.id==='guided'){ui.guided=e.target.checked;run=null;save();practice()}});
+addEventListener('hashchange',route);
+meter();route();
+
+// self-test hook: every model answer parses, matches, and has the right units
+window.APD={selfTest(){const out=[];for(const p of P){const r=check(p,p.typed);if(!r.ok)out.push(p.id+': '+r.msg);
+  const env=sample(p),sc=[1.7,2.3,1.3,2.9],s2={};for(const v of p.vars)if(!v.der)s2[v.k]=env[v.k]*v.dim.reduce((m,e,j)=>m*sc[j]**e,1);for(const v of p.vars)if(v.der)s2[v.k]=v.der(s2);
+  if(!close(p.ans(s2)/p.ans(env),p.t.dim.reduce((m,e,j)=>m*sc[j]**e,1),1e-6))out.push(p.id+': units of model answer');
+  if(p.steps.some(s=>s.o.filter(o=>o[1]).length!==1))out.push(p.id+': step without exactly one correct option');}
+  return out},check:(id,s)=>check(P.find(p=>p.id===id),s)};
+}
+</script>
+</body>
+</html>
