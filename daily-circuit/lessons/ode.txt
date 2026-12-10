@@ -1,4 +1,15 @@
 COURSE ode :: Differential equations :: Circuits and heat, evolving in time :: #8a55d0 :: math
+LESSON sep :: Separable equations and slope fields
+L A **differential equation** gives the slope of an unknown function. If it factors as $\frac{dy}{dx}=g(x)\,h(y)$ it is **separable**: put every $y$ on one side, every $x$ on the other, and integrate both.
+L Newton's law of cooling: $\frac{dT}{dt}=-k(T-20)$ in a 20 °C room. Each short segment shows the slope at that point; solutions follow the segments. Change the starting temperature and the rate $k$.
+W slopef
+M Wherever it starts, what happens to $T$ as $t\to\infty$? :: It keeps falling ;; *It approaches 20 °C ;; It oscillates around 20 °C ;; It depends on $k$ :: The slope is zero at $T=20$ and points toward it from both sides. The solution is $T=20+(T_0-20)e^{-kt}$.
+N Coffee starts at 90 °C with $k=1$ per hour. What is its temperature after one hour? :: 20+70*e^(-1) :: 0.1 :: °C :: $20+70e^{-1}\approx20+25.75=45.75$ °C.
+N $\frac{dy}{dt}=-0.1y$, with $t$ in minutes. How many minutes until $y$ halves? :: 10*ln(2) :: :: min :: $y=y_0e^{-0.1t}$ and $e^{-0.1t}=\frac12$ gives $t=10\ln2\approx6.93$ min.
+N A quantity decays as $e^{-kt}$ and halves every 3 hours. What is $k$, per hour? :: ln(2)/3 :: :: /h :: $e^{-3k}=\frac12$, so $k=\frac{\ln2}{3}\approx0.231$.
+O Solve $\frac{dy}{dx}=xy$ with $y(0)=1$. Put the steps in order. :: Separate: $\frac{dy}{y}=x\,dx$ ;; Integrate: $\ln|y|=\frac{x^2}{2}+C$ ;; Exponentiate: $y=Ae^{x^2/2}$ ;; Use $y(0)=1$ to get $A=1$ :: Separate, integrate, solve for $y$, then fit the constant.
+N With that solution, what is $y(2)$? :: e^2 :: :: :: $y=e^{x^2/2}$, so $y(2)=e^{2}\approx7.389$.
+N A leaky capacitor's voltage falls from 10 V to 5 V in 0.7 ms. What is its time constant $\tau$, in ms? :: 0.7/ln(2) :: :: ms :: $v=10e^{-t/\tau}$ and $e^{-0.7/\tau}=\frac12$ give $\tau=\frac{0.7}{\ln2}\approx1.01$ ms.
 LESSON rc :: RC circuits
 L Close a switch onto a resistor and a capacitor. KVL gives a first-order ODE: $$RC\frac{dv}{dt}+v=V_s$$ with solution $v(t)=V_s\left(1-e^{-t/RC}\right)$.
 L The **time constant** $\tau=RC$ sets the speed. Try it with $V_s=5$ V:
@@ -6,6 +17,35 @@ W rc
 N What is $\tau$ for $R=10\,\text{k}\Omega$ and $C=100\,\mu\text{F}$, in seconds? :: 1 :: :: s :: $10^4\cdot10^{-4}=1$ s.
 N At $t=\tau$ the capacitor reaches what percent of $V_s$? :: 63.2 :: 0.5 :: % :: $1-e^{-1}\approx0.632$.
 M Roughly when is it fully charged? :: $\tau$ ;; $2\tau$ ;; *$5\tau$ ;; never, meaningfully :: $1-e^{-5}\approx99.3\%$. Engineers call $5\tau$ settled.
+N A capacitor charged to 12 V discharges through a resistor. What is its voltage after $2\tau$? :: 12*e^(-2) :: :: V :: $12e^{-2}\approx1.62$ V.
+L An inductor gives the same shape. In a series RL circuit $\tau=L/R$ and the current rises as $i(t)=\frac{V}{R}\left(1-e^{-t/\tau}\right)$.
+N What is $\tau$ for $L=50$ mH and $R=10$ Ω, in ms? :: 5 :: :: ms :: $0.05/10=0.005$ s.
+O Every first-order transient follows one recipe. Put it in order. :: Find the initial value $v(0^+)$ ;; Find the final value $v(\infty)$ ;; Find $\tau$ from the resistance the capacitor sees ;; Write $v(t)=v(\infty)+[v(0^+)-v(\infty)]e^{-t/\tau}$ :: Start, end and speed are all you need for any first-order circuit.
+N With $\tau=2$ ms, how long does a charging capacitor take to reach 80% of its final value, in ms? :: 2*ln(5) :: :: ms :: $1-e^{-t/\tau}=0.8$ gives $e^{-t/\tau}=0.2$, so $t=\tau\ln5\approx3.22$ ms.
+N A 555 timer charges its capacitor from $\frac13V_{cc}$ toward $V_{cc}$ and stops at $\frac23V_{cc}$. How long does that take, in units of $\tau$? :: ln(2) :: :: τ :: The gap to $V_{cc}$ shrinks from $\frac23V_{cc}$ to $\frac13V_{cc}$, a factor of 2. So $t=\tau\ln2\approx0.693\tau$.
+LESSON driven :: Sinusoidal driving
+L Drive an RC low-pass with a sine and, once the start-up transient dies, the output is a sine at the **same frequency**, only scaled and delayed. Replace $\frac{d}{dt}$ with $j\omega$ and the ODE becomes $$H(j\omega)=\frac{1}{1+j\omega\tau}$$
+L Blue is the input, orange the output, both starting from rest. Slide the frequency $\omega\tau$.
+W rcsine
+N At $\omega\tau=1$, what is the output amplitude as a fraction of the input? :: 1/sqrt(2) :: :: :: $|H|=\frac{1}{\sqrt{1+1}}\approx0.707$: the $-3$ dB corner.
+N At $\omega\tau=1$, what is the phase of the output, in degrees? :: -45 :: 0.5 :: ° :: $\angle H=-\arctan(\omega\tau)=-45°$.
+M Why doesn't the output start as a clean sine? :: The capacitor is faulty ;; *A decaying $e^{-t/\tau}$ transient is added at the start ;; The input changes frequency ;; Phasors are only approximate :: The full solution is steady-state plus a homogeneous term. The homogeneous part fades in about $5\tau$.
+N With $\tau=1$ ms, what is the corner frequency in Hz? :: 1000/(2*pi) :: :: Hz :: $f_c=\frac{1}{2\pi\tau}\approx159$ Hz.
+N At $\omega\tau=10$, what is the amplitude ratio? :: 1/sqrt(101) :: :: :: $\frac{1}{\sqrt{1+100}}\approx0.0995$. A decade above the corner, about $-20$ dB.
+M In the phasor method, a derivative $\frac{d}{dt}$ becomes... :: $\omega$ ;; *multiplication by $j\omega$ ;; division by $j\omega$ ;; $e^{j\omega t}$ :: $\frac{d}{dt}e^{j\omega t}=j\omega e^{j\omega t}$. Calculus turns into complex algebra.
+N A 10 V, 1 kHz sine drives $R=1$ kΩ into $C=0.1\,\mu$F. What is the output amplitude, in V? :: 10/sqrt(1+(2*pi*0.1)^2) :: :: V :: $\tau=10^{-4}$ s, so $\omega\tau=2\pi\cdot1000\cdot10^{-4}\approx0.628$. Then $\frac{10}{\sqrt{1+0.395}}\approx8.47$ V.
+LESSON charroots :: The characteristic equation
+L Guess $y=e^{st}$ in $\ddot y+b\dot y+cy=0$. Every term carries $e^{st}$, leaving $$s^2+bs+c=0$$ the **characteristic equation**. Its two roots decide everything about the motion.
+L Left: the roots in the complex $s$-plane. Right: $y(t)$ starting from $y(0)=1$ at rest. Move a root to the right of the axis and watch.
+W chareq
+N $\ddot y+3\dot y+2y=0$. Its roots are both negative. Which root dominates at large $t$? :: -1 :: :: :: $s^2+3s+2=(s+1)(s+2)$. $e^{-t}$ outlasts $e^{-2t}$, so the root nearest the axis dominates.
+M Complex roots $s=-\alpha\pm j\omega_d$ with $\alpha>0$ give... :: pure growth ;; *a decaying oscillation ;; a steady oscillation ;; a straight line :: $e^{-\alpha t}\cos\omega_dt$: the real part sets the decay, the imaginary part the ringing.
+N $\ddot y+2\dot y+5y=0$. What is the ringing frequency $\omega_d$, in rad/s? :: 2 :: :: rad/s :: $s=\frac{-2\pm\sqrt{4-20}}{2}=-1\pm2j$.
+N Same equation. What is the period of the ringing? :: pi :: :: s :: $\frac{2\pi}{\omega_d}=\frac{2\pi}{2}=\pi\approx3.14$ s.
+M $\ddot y+4\dot y+4y=0$ has a repeated root. Its general solution is... :: $c_1e^{-2t}+c_2e^{-2t}$ ;; *$(c_1+c_2t)e^{-2t}$ ;; $c_1e^{2t}+c_2e^{-2t}$ ;; $c_1\cos2t+c_2\sin2t$ :: $s=-2$ twice. Two copies of $e^{-2t}$ aren't independent, so the second solution is $te^{-2t}$.
+N Solve $\ddot y+3\dot y+2y=0$ with $y(0)=1$ and $\dot y(0)=0$. Writing $y=c_1e^{-t}+c_2e^{-2t}$, what is $c_1$? :: 2 :: :: :: $c_1+c_2=1$ and $-c_1-2c_2=0$, so $c_1=2$ and $c_2=-1$.
+L A series RLC circuit: $L\ddot q+R\dot q+\frac{q}{C}=0$, so $$s^2+\frac RLs+\frac1{LC}=0$$
+N With $L=1$ H and $C=0.25$ F, which $R$ gives a repeated root, in Ω? :: 4 :: :: Ω :: Repeated when $\left(\frac RL\right)^2=\frac4{LC}=16$, so $R=4$ Ω. That is critical damping.
 LESSON rlc :: RLC and damping
 L Add an inductor and the ODE becomes second order: $$\ddot y+2\zeta\omega_0\dot y+\omega_0^2y=\omega_0^2u$$ Here $\omega_0$ is the natural frequency and $\zeta$ the **damping ratio**. This plot is a step response with $\omega_0=1$.
 W rlc
@@ -14,12 +54,50 @@ N Which $\zeta$ gives the fastest response with no overshoot? :: 1 :: 0.01 :: ::
 L For a series RLC: $\omega_0=\dfrac{1}{\sqrt{LC}}$ and $\zeta=\dfrac{R}{2}\sqrt{\dfrac{C}{L}}$.
 N $L=1$ mH and $C=1\,\mu$F. What is $\omega_0$ in krad/s? :: 31.6 :: 0.2 :: krad/s :: $1/\sqrt{10^{-9}}\approx31{,}623$ rad/s.
 N Same $L$ and $C$. Which $R$ makes it critically damped, in Ω? :: 63.2 :: 0.5 :: Ω :: $R=2\sqrt{L/C}=2\sqrt{1000}\approx63.2$ Ω.
+L Three numbers describe an underdamped step response: $$\text{overshoot}=e^{-\zeta\pi/\sqrt{1-\zeta^2}},\quad t_p=\frac{\pi}{\omega_0\sqrt{1-\zeta^2}},\quad t_s\approx\frac{4}{\zeta\omega_0}$$ $t_p$ is the time of the first peak and $t_s$ the time to stay within 2%.
+N What percent overshoot does $\zeta=0.5$ give? :: 100*e^(-0.5*pi/sqrt(0.75)) :: 0.1 :: % :: $e^{-0.5\pi/0.866}=e^{-1.814}\approx16.3\%$.
+N With $\zeta=0.5$ and $\omega_0=10$ rad/s, what is the 2% settling time, in s? :: 0.8 :: :: s :: $\frac{4}{0.5\cdot10}=0.8$ s.
+N Same system. When is the first peak, in s? :: pi/(10*sqrt(0.75)) :: :: s :: $\frac{\pi}{10\sqrt{0.75}}=\frac{\pi}{8.66}\approx0.363$ s.
+M A spec says overshoot must stay below 5%. Roughly what $\zeta$ do you need, at least? :: 0.3 ;; 0.5 ;; *0.7 ;; 1.5 :: $\zeta=0.69$ gives $e^{-0.69\pi/0.724}\approx5\%$. That's why $\zeta\approx0.7$ is a favourite design target.
+LESSON forced :: Forced response and resonance
+L Drive a second-order system with $\cos\omega t$. In steady state it moves at the driving frequency, with amplitude set by $r=\omega/\omega_0$: $$\frac{|X|}{F}=\frac{1}{\sqrt{(1-r^2)^2+(2\zeta r)^2}}$$
+L Light damping makes a tall peak near $r=1$: **resonance**. Lower $\zeta$ and move the marker.
+W resonance
+N At $r=1$ with $\zeta=0.1$, what is the amplitude ratio? :: 5 :: :: :: At $r=1$ the first term vanishes: $\frac{1}{2\zeta}=5$.
+M Far above resonance ($r\gg1$), the amplitude falls roughly like... :: $1/r$ ;; *$1/r^2$ ;; $e^{-r}$ ;; it stays at 1 :: The $r^4$ term dominates the square root, leaving $1/r^2$: $-40$ dB per decade.
+L For a series RLC, the **quality factor** is $Q=\frac{1}{2\zeta}=\frac1R\sqrt{\frac LC}$. At resonance the capacitor voltage is $Q$ times the source voltage, and the bandwidth is $f_0/Q$.
+N $L=10$ mH, $C=100$ nF, $R=10$ Ω. What is $Q$? :: sqrt(1e5)/10 :: :: :: $\sqrt{L/C}=\sqrt{10^5}\approx316.2$ Ω, so $Q\approx31.6$.
+N Same circuit. What is $f_0$, in kHz? :: 1/(2*pi*sqrt(1e-9))/1000 :: :: kHz :: $\frac{1}{2\pi\sqrt{10^{-2}\cdot10^{-7}}}\approx5.03$ kHz.
+N Same circuit. What is the bandwidth, in Hz? :: 10/(2*pi*0.01) :: :: Hz :: $\frac{R}{2\pi L}=\frac{10}{2\pi\cdot0.01}\approx159$ Hz, which is $f_0/Q$.
+N A 1 V source drives it at resonance. What is the amplitude across the capacitor, in V? :: sqrt(1e5)/10 :: :: V :: $Q\times1\text{ V}\approx31.6$ V. A small source can build a dangerous voltage.
+N A machine mount with $\zeta=0.02$ is shaken right at its natural frequency. By what factor is the motion amplified? :: 25 :: :: :: $\frac{1}{2\zeta}=\frac{1}{0.04}=25$. That's why designers keep natural frequencies away from the driving frequencies.
 LESSON laplace :: The Laplace transform
 L The Laplace transform turns derivatives into multiplication by $s$, so ODEs become algebra: $$\mathcal L\{\dot f\}=sF(s)-f(0)$$
 L The RC low-pass becomes $H(s)=\dfrac{V_{out}}{V_{in}}=\dfrac{1}{1+sRC}$.
 N With $RC=0.5$ s, where is the pole of $H(s)$? :: -2 :: :: :: $1+0.5s=0$ at $s=-2$.
 M A pole in the right half-plane, $\text{Re}\,s>0$, means... :: faster settling ;; *an unstable, growing response ;; a zero in the output ;; nothing in particular :: Each pole contributes $e^{st}$; a positive real part means growth.
 M What is $\mathcal L\{1\}$, the unit step? :: $1$ ;; $s$ ;; *$1/s$ ;; $e^{-s}$ :: $\int_0^\infty e^{-st}dt=1/s$. Integrating is dividing by $s$.
+L A pair of poles at $s=\sigma\pm j\omega$ contributes $e^{\sigma t}\cos\omega t$ to the response. Drag them around the $s$-plane: left is decay, right is growth, height is ringing.
+W poles
+N $\mathcal L\{e^{-at}\}=\frac{1}{s+a}$. Which $a$ gives $e^{-2t}$? :: 2 :: :: :: The pole sits at $s=-2$.
+N Write $\frac{1}{(s+1)(s+2)}=\frac{A}{s+1}+\frac{B}{s+2}$. What is $A$? :: 1 :: :: :: Cover up $(s+1)$ and set $s=-1$: $A=\frac{1}{-1+2}=1$. Likewise $B=-1$.
+M So the inverse transform of $\frac{1}{(s+1)(s+2)}$ is... :: $e^{-t}+e^{-2t}$ ;; *$e^{-t}-e^{-2t}$ ;; $te^{-t}$ ;; $e^{-3t}$ :: Each partial fraction inverts on its own.
+L The **final value theorem**: if the system settles, $$\lim_{t\to\infty}f(t)=\lim_{s\to0}sF(s)$$
+N A unit step drives $H(s)=\frac{5}{s+2}$. Where does the output settle? :: 2.5 :: :: :: $Y=\frac{5}{s(s+2)}$, and $sY\to\frac52$ as $s\to0$.
+N $H(s)=\frac{10}{s^2+2s+10}$. What is its natural frequency $\omega_0$, in rad/s? :: sqrt(10) :: :: rad/s :: Match $s^2+2\zeta\omega_0s+\omega_0^2$: $\omega_0^2=10$, so $\omega_0\approx3.16$.
+N Same $H(s)$. What is its damping ratio $\zeta$? :: 1/sqrt(10) :: :: :: $2\zeta\omega_0=2$, so $\zeta=\frac{1}{\sqrt{10}}\approx0.316$: it will overshoot about 35%.
+LESSON euler :: Solving ODEs numerically
+L Most ODEs have no formula, so computers step through them. **Euler's method** follows the slope for a short time $h$: $$y_{n+1}=y_n+h\,f(t_n,y_n)$$
+L Here $\dot y=-y$ with $y(0)=1$. Blue is the exact $e^{-t}$; orange is Euler. Each step multiplies $y$ by $(1-h)$. Make $h$ big.
+W euler
+N With $h=0.5$, what is $y_1$? :: 0.5 :: :: :: $y_1=1+0.5\cdot(-1)=0.5$. The exact value is $e^{-0.5}\approx0.607$.
+M If you halve $h$, the error at a fixed time roughly... :: stays the same ;; *halves ;; quarters ;; doubles :: Euler is a **first-order** method: error is proportional to $h$.
+N For $\dot y=-y$, above what step size $h$ does Euler blow up? :: 2 :: :: :: Each step multiplies by $1-h$. When $h>2$, $|1-h|>1$ and the numbers grow, even though the true solution decays.
+N $\dot y=y$, $y(0)=1$, $h=0.1$. What does Euler give after two steps? :: 1.21 :: :: :: Each step multiplies by 1.1: $1.1^2=1.21$. The exact $e^{0.2}\approx1.2214$.
+L **Runge–Kutta 4** samples the slope four times per step and blends them. Its error is proportional to $h^4$, so it's the usual default.
+N Halve $h$ with RK4. By what factor does the error shrink? :: 16 :: :: :: $2^4=16$.
+N A circuit has time constants of 1 µs and 1 s. Explicit Euler needs $h<2$ µs to stay stable. How many steps to simulate 1 s? :: 500000 :: :: steps :: $1/(2\times10^{-6})=500{,}000$. This is a **stiff** system; simulators like SPICE use implicit methods to take bigger steps.
+O Put the loop of a simple ODE solver in order. :: Evaluate the slope $f(t,y)$ ;; Update $y\leftarrow y+h\cdot\text{slope}$ ;; Advance $t\leftarrow t+h$ ;; Repeat until the end time :: Every explicit solver is a loop of slope, step and advance.
 LESSON heat :: PDEs: the heat equation
 L Temperature in a rod obeys a **partial** differential equation, changing in both time and space: $$\frac{\partial u}{\partial t}=\alpha\frac{\partial^2u}{\partial x^2}$$
 L **Separation of variables** writes $u$ as a sum of sine modes, each decaying on its own: $$u(x,t)=\sum_n b_n e^{-\alpha n^2 t}\sin(nx)$$ for a rod of length $\pi$ with both ends held at $0$. Here $\alpha=1$ and the rod starts with a hot middle third.
@@ -27,3 +105,10 @@ W heat
 M Drag time forward. Which features vanish first? :: The broad hump ;; *The sharp corners ;; Both at the same rate ;; Neither :: Sharp corners need high-$n$ modes, and those decay like $e^{-\alpha n^2t}$: fast.
 N With $\alpha=1$, the $n=3$ mode decays like $e^{-kt}$. What is $k$? :: 9 :: :: :: $\alpha n^2=9$: nine times faster than $n=1$.
 M Why should an EE care? A long, thin RC line, like an on-chip wire, obeys... :: Ohm's law only ;; *the same diffusion equation ;; the wave equation ;; no PDE at all :: Voltage on a distributed RC line diffuses exactly like heat. That's why long on-chip wires are slow: delay grows with length squared.
+M Separation of variables starts by guessing... :: $u=X(x)+T(t)$ ;; *$u=X(x)\,T(t)$ ;; $u=e^{x+t}$ ;; $u=\sin(x+t)$ :: A product splits the PDE into one ODE in $x$ and one in $t$.
+M One end of the rod is insulated. What is the boundary condition there? :: $u=0$ ;; *$\frac{\partial u}{\partial x}=0$ ;; $\frac{\partial u}{\partial t}=0$ ;; $u=1$ :: No heat flows through it, and heat flow is proportional to the slope $\frac{\partial u}{\partial x}$.
+N With $\alpha=1$, when has the $n=3$ mode fallen to $e^{-1}$ of its start? :: 1/9 :: :: :: $e^{-9t}=e^{-1}$ at $t=\frac19\approx0.111$.
+N Diffusion time scales like $L^2/\alpha$. Make the rod twice as long. By what factor does the cooling time grow? :: 4 :: :: :: $(2L)^2=4L^2$.
+L A distributed RC wire with resistance $r$ and capacitance $c$ per unit length has delay $\approx\frac12rcL^2$.
+N A 1 mm wire has $r=0.3$ Ω/µm and $c=0.2$ fF/µm. What is its delay, in ps? :: 30 :: :: ps :: $\frac12\cdot0.3\cdot0.2\times10^{-15}\cdot(1000)^2=3\times10^{-11}$ s.
+N A buffer in the middle splits it into two 0.5 mm wires. What is the total wire delay now, ignoring the buffer, in ps? :: 15 :: :: ps :: Each half has a quarter of the delay, 7.5 ps. Two of them make 15 ps: half the original.
