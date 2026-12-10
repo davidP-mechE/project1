@@ -1,0 +1,118 @@
+COURSE calc :: Calculus :: Slopes, areas and the approximations engineers live on :: #d9772f :: math
+LESSON deriv :: The derivative is a slope
+L Zoom in far enough on any smooth curve and it looks like a straight line. The slope of that line is the **derivative**.
+L Drag the point along $f(x)=x^2$. The orange line touches the curve and has the same slope as the curve right there.
+W tangent
+N Set the point to $x=1.5$. What is the slope there? :: 3 :: 0.05 :: :: The readout shows $3$. For $x^2$ the slope at $x=a$ is $2a$, and $2(1.5)=3$.
+M From the readout, what is the slope of $x^2$ at any point $x=a$? :: $a^2$ ;; *$2a$ ;; $a/2$ ;; always $2$ :: At $1$ it's $2$, at $1.5$ it's $3$: the slope is double $a$. So $\frac{d}{dx}x^2=2x$.
+L That pattern generalises to the **power rule**: $$\frac{d}{dx}x^n = n\,x^{n-1}$$
+N What is the derivative of $x^3$ at $x=2$? :: 12 :: :: :: $3x^2$ at $x=2$ is $3\cdot4=12$.
+M A cart's position is $x(t)$. What is $\frac{dx}{dt}$? :: Acceleration ;; *Velocity ;; Distance travelled ;; Jerk :: The rate of change of position is velocity; of velocity, acceleration.
+L Derivatives you'll use constantly: $$\frac{d}{dx}\sin x=\cos x,\quad \frac{d}{dx}\cos x=-\sin x,\quad \frac{d}{dx}e^{x}=e^{x},\quad \frac{d}{dx}\ln x=\frac1x$$ Differentiation is linear: constants pull out and sums split term by term.
+N What is $\frac{d}{dx}\left(4x^3-2x+7\right)$ at $x=1$? :: 10 :: :: :: $12x^2-2$ at $x=1$ is $10$. The constant $7$ has zero slope.
+M Which is $\frac{d}{dx}\sqrt{x}$? :: $\frac{\sqrt{x}}{2}$ ;; *$\frac{1}{2\sqrt x}$ ;; $2\sqrt x$ ;; $-\frac{1}{2\sqrt x}$ :: Write $\sqrt x=x^{1/2}$. The power rule gives $\frac12x^{-1/2}$.
+N A cart moves with $x(t)=t^3-6t^2+9t$ m. At what time after $t=0$ does it first stop? :: 1 :: :: s :: $v=3t^2-12t+9=3(t-1)(t-3)$, which is zero at $t=1$ s and again at $t=3$ s.
+N Same cart. What is its acceleration at $t=3$ s? :: 6 :: :: m/s² :: $a=\frac{dv}{dt}=6t-12$, which is $6$ m/s² at $t=3$.
+LESSON chain :: The chain rule
+L When one quantity drives another, rates multiply, like gears. If gear A turns 3 times as fast as B, and B twice as fast as C, then A turns 6 times as fast as C.
+L $$\frac{d}{dx}f(g(x)) = f'(g(x))\cdot g'(x)$$
+N What is $\frac{d}{dx}\sin(3x)$ at $x=0$? :: 3 :: :: :: Outer derivative $\cos(3x)=1$ at $0$, times inner derivative $3$.
+N What is $\frac{d}{dx}(2x+1)^3$ at $x=0$? :: 6 :: :: :: $3(2x+1)^2\cdot 2$ at $x=0$ is $3\cdot1\cdot2=6$.
+M Which is $\frac{d}{dt}e^{-t/\tau}$? :: $e^{-t/\tau}$ ;; *$-\frac{1}{\tau}e^{-t/\tau}$ ;; $-t\,e^{-t/\tau}$ ;; $\tau e^{-t/\tau}$ :: The inner function $-t/\tau$ has derivative $-1/\tau$. You'll meet this exact derivative in every RC and RL circuit.
+L A capacitor's current is $i = C\,\frac{dv}{dt}$. If $v(t)=5\sin(100t)$ V, the chain rule gives $\frac{dv}{dt}=500\cos(100t)$ V/s.
+N With $C=10\,\mu\text{F}$, what is the peak current in mA? :: 5 :: :: mA :: $i_{max}=C\cdot500 = 10^{-5}\cdot500 = 5\times10^{-3}$ A, which is $5$ mA.
+L See it on a graph. $\sin(kx)$ squeezes the faint $\sin x$ by a factor of $k$, so every slope gets $k$ times steeper: the slope of $\sin(kx)$ is $k\cos(kx)$. Move the point and change $k$.
+W chainw
+L Chains can be long. Peel from the outside in, multiplying one derivative per layer: $$\frac{d}{dx}\sin^2(3x)=2\sin(3x)\cdot\cos(3x)\cdot3$$
+N What is $\frac{d}{dx}e^{x^2}$ at $x=1$? :: 2e :: 0.01 :: :: $e^{x^2}\cdot2x$ at $x=1$ is $2e\approx5.44$.
+M What is $\frac{d}{dx}\ln(\cos x)$? :: $\frac{1}{\cos x}$ ;; *$-\tan x$ ;; $\tan x$ ;; $-\sin x$ :: $\frac{1}{\cos x}\cdot(-\sin x)=-\tan x$.
+O Put the steps for $\frac{d}{dx}\cos(5x^2)$ in order. :: Name the outer function $\cos u$ and the inner $u=5x^2$ ;; Differentiate the outer: $-\sin u$ ;; Differentiate the inner: $10x$ ;; Multiply them: $-10x\sin(5x^2)$ :: Outside in, then multiply.
+N An RL circuit's current is $i(t)=2\left(1-e^{-t/\tau}\right)$ A with $\tau=0.5$ ms and $L=10$ mH. What is the inductor voltage $L\frac{di}{dt}$ at $t=0$? :: 40 :: :: V :: $\frac{di}{dt}=\frac{2}{\tau}e^{-t/\tau}=4000$ A/s at $t=0$, so $v=0.01\cdot4000=40$ V. That's the whole source voltage ($R=L/\tau=20$ Ω, $2$ A final): at switch-on the inductor takes all of it.
+LESSON integral :: Integrals are areas
+L Chop the area under a curve into thin rectangles and add them up. As the rectangles get thinner, the sum approaches the exact area: the **integral**.
+W riemann
+N Set $n=3$. What does the left sum give for $\int_0^3 x^2\,dx$? :: 5 :: 0.01 :: :: Heights at $x=0,1,2$ are $0,1,4$, each width $1$: total $5$.
+M Slide $n$ up. Which value do the sums approach? :: 8 ;; *9 ;; 10 ;; 27 :: The exact area is $\frac{3^3}{3}=9$.
+L The **fundamental theorem of calculus** says integration undoes differentiation: $$\int_a^b f'(x)\,dx = f(b)-f(a)$$
+N Evaluate $\int_0^2 3x^2\,dx$. :: 8 :: :: :: An antiderivative of $3x^2$ is $x^3$, so $2^3-0^3=8$.
+N Charge is the integral of current, $q=\int i\,dt$. A steady $2$ mA flows for $3$ s. How much charge, in mC? :: 6 :: :: mC :: The area under a flat line: $2\text{ mA}\times3\text{ s}=6$ mC.
+L Antiderivatives to know: $$\int x^n dx=\frac{x^{n+1}}{n+1}+C\ \ (n\neq-1),\qquad\int\frac{dx}{x}=\ln|x|+C,\qquad\int e^{ax}dx=\frac{e^{ax}}{a}+C$$
+N Evaluate $\int_0^{\pi}\sin x\,dx$. :: 2 :: :: :: $[-\cos x]_0^\pi=1+1=2$.
+N Evaluate $\int_1^{e}\frac{1}{x}\,dx$. :: 1 :: :: :: $\ln e-\ln1=1$.
+M What is $\int_{-1}^{1}x^3\,dx$? :: $\frac12$ ;; *$0$ ;; $\frac14$ ;; $2$ :: $x^3$ is odd: the area below the axis cancels the area above.
+N An uncharged $2\,\mu$F capacitor receives $i(t)=6t\ \mu$A for $2$ s. What voltage does it reach? :: 6 :: :: V :: $q=\int_0^2 6t\,dt=12\ \mu$C, and $v=q/C=12/2=6$ V.
+LESSON taylor :: Taylor series
+L Near a point, any smooth function is close to a polynomial. For $\sin x$ around $0$: $$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots$$
+L Add terms and watch the polynomial hug the curve over a wider range.
+W taylor
+M Using only the first term, $\sin x\approx x$. Where is that accurate? :: Everywhere ;; *Near $x=0$ ;; Near $x=\pi$ ;; Only at $x=1$ :: This is the **small-angle approximation**, good while $|x|$ is small. It is how pendulum and phase-locked-loop analyses become linear.
+N Approximate $e^{0.2}$ with $1+x+\frac{x^2}{2}$. :: 1.22 :: 0.001 :: :: $1+0.2+0.02=1.22$. The true value is $1.2214$.
+M Engineers model a diode near its operating point as a straight line. What are they using? :: The chain rule ;; *A first-order Taylor expansion ;; An integral ;; A Fourier series :: Keeping the constant and linear terms gives the **small-signal model**, the backbone of transistor amplifier design.
+L The general recipe around $x=a$: $$f(x)\approx f(a)+f'(a)(x-a)+\frac{f''(a)}{2!}(x-a)^2+\cdots$$ Each extra term matches one more derivative at $a$.
+M What is the series for $\cos x$ around $0$? :: $x-\frac{x^3}{3!}+\cdots$ ;; *$1-\frac{x^2}{2!}+\frac{x^4}{4!}-\cdots$ ;; $1+x+\frac{x^2}{2!}+\cdots$ ;; $1+\frac{x^2}{2!}+\frac{x^4}{4!}+\cdots$ :: The derivatives of $\cos$ at $0$ cycle $1,0,-1,0$, so only even powers survive, with alternating signs.
+N Use $\cos x\approx1-\frac{x^2}{2}$ to estimate $\cos(0.3)$. :: 0.955 :: 0.0005 :: :: $1-0.045=0.955$. The true value is $0.95534$.
+N First order around $x=4$: $\sqrt{x}\approx2+\frac{1}{4}(x-4)$. Estimate $\sqrt{4.2}$. :: 2.05 :: 0.0005 :: :: $2+0.05=2.05$. The true value is $2.04939$.
+M Put $x=j\theta$ into the series for $e^x$. Which identity falls out? :: $e^{\theta}=\cos\theta+\sin\theta$ ;; *$e^{j\theta}=\cos\theta+j\sin\theta$ ;; $e^{j\theta}=\cos\theta-\sin\theta$ ;; $\cos^2\theta+\sin^2\theta=1$ :: Even powers collect into $\cos\theta$ and odd powers into $j\sin\theta$. This is **Euler's formula**, the foundation of phasors.
+N A diode obeys $I=I_se^{V/V_T}$ with $V_T=25$ mV. What is $\frac{1}{I}\frac{dI}{dV}$, in 1/V? :: 40 :: :: 1/V :: $\frac{dI}{dV}=\frac{I}{V_T}$, so the ratio is $\frac{1}{0.025}=40$ V$^{-1}$. The small-signal conductance is $g=I/V_T$: at $1$ mA that's $40$ mS.
+LESSON product :: Product and quotient rules
+L When two changing quantities multiply, both changes contribute. Grow a rectangle with sides $u=x$ and $v=x^2/3$ by a little $dx$. The new area is the orange strip $v\,du$, the blue strip $u\,dv$, and a grey corner $du\,dv$.
+W prodrule
+M As $dx$ shrinks, which part of the extra area stops mattering? :: The $u\,dv$ strip ;; The $v\,du$ strip ;; *The $du\,dv$ corner ;; None of them :: The corner is a product of two small things, so it shrinks much faster. That leaves $d(uv)=u\,dv+v\,du$.
+L **Product rule**: $$\frac{d}{dx}(uv)=u'v+uv'$$
+N What is $\frac{d}{dx}\left(x^2\sin x\right)$ at $x=0$? :: 0 :: 0.0001 :: :: $2x\sin x+x^2\cos x$ is $0$ at $x=0$.
+N What is $\frac{d}{dx}\left(xe^{x}\right)$ at $x=1$? :: 2e :: 0.01 :: :: $e^x+xe^x$ at $x=1$ is $2e\approx5.44$.
+L **Quotient rule**: $$\frac{d}{dx}\frac{u}{v}=\frac{u'v-uv'}{v^2}$$
+N What is $\frac{d}{dx}\frac{x}{x+1}$ at $x=1$? :: 1/4 :: 0.001 :: :: $\frac{(x+1)-x}{(x+1)^2}=\frac{1}{(x+1)^2}$, which is $\frac14$ at $x=1$.
+M Which is $\frac{d}{dx}\tan x$? :: $\frac{1}{\cos x}$ ;; *$\frac{1}{\cos^2 x}$ ;; $-\frac{1}{\sin^2x}$ ;; $\frac{\cos x}{\sin x}$ :: $\tan=\frac{\sin}{\cos}$, so $\frac{\cos\cdot\cos-\sin\cdot(-\sin)}{\cos^2}=\frac{1}{\cos^2x}$, also written $\sec^2x$.
+L Power in a component is a product, $p=vi$. When both change, the product rule says how fast the power changes.
+N At some instant $v=5$ V and rising at $2$ V/s, while $i=3$ A and falling at $1$ A/s. At what rate is the power changing? :: 1 :: :: W/s :: $\frac{dp}{dt}=v'i+vi'=2\cdot3+5\cdot(-1)=1$ W/s.
+N A $2$ F supercapacitor charges as $v(t)=10\left(1-e^{-t}\right)$ V. The power into it is $p=Cv\frac{dv}{dt}$. What is $p$ at $t=\ln2$ s? :: 50 :: :: W :: At $t=\ln2$, $e^{-t}=\frac12$, so $v=5$ V and $\frac{dv}{dt}=10e^{-t}=5$ V/s. Then $p=2\cdot5\cdot5=50$ W.
+LESSON optim :: Optimisation
+L At a smooth maximum or minimum the tangent is flat: $f'(x)=0$. Cut squares of side $x$ from the corners of a $12\times12$ sheet and fold up the sides. The volume is $V(x)=x(12-2x)^2$.
+W box
+N Slide $x$ to find the biggest box. Which $x$ maximises $V$? :: 2 :: 0.05 :: :: $V'=(12-2x)^2-4x(12-2x)=(12-2x)(12-6x)$, which is zero at $x=2$, and at $x=6$, where the box vanishes.
+N What is the maximum volume? :: 128 :: :: :: $V(2)=2\cdot8^2=128$.
+L The **second derivative** tells the two apart: $f''<0$ means the curve bends down, a maximum; $f''>0$ means it bends up, a minimum.
+M $f(x)=x^3-3x$ has $f'(x)=0$ at $x=\pm1$. Which is a local minimum? :: $x=-1$ ;; *$x=1$ ;; both ;; neither :: $f''(x)=6x$ is positive at $x=1$, so the curve bends up there.
+L An engineering classic: a source with internal resistance $R_s$ drives a load $R_L$. The load power is $$P=\frac{V_s^2R_L}{(R_s+R_L)^2}$$
+W maxp
+M Using the slider, where is $P$ largest? :: As $R_L\to\infty$ ;; *At $R_L=R_s$ ;; At $R_L=0$ ;; At $R_L=2R_s$ :: That's maximum power transfer, now with calculus behind it.
+O Order the steps of the proof. :: Write $P=V_s^2R_L(R_s+R_L)^{-2}$ ;; Apply the product rule to get $P'(R_L)$ ;; Simplify to $P'=V_s^2\frac{R_s-R_L}{(R_s+R_L)^3}$ ;; Set $P'=0$, giving $R_L=R_s$ :: The product rule gives $(R_s+R_L)^{-2}-2R_L(R_s+R_L)^{-3}$, which simplifies to $\frac{R_s-R_L}{(R_s+R_L)^3}$.
+N With $V_s=10$ V and $R_s=50$ Ω, what is the maximum load power? :: 0.5 :: :: W :: $\frac{V_s^2}{4R_s}=\frac{100}{200}=0.5$ W.
+N At maximum power transfer, what percentage of the source's total power reaches the load? :: 50 :: :: % :: The same current flows through equal $R_s$ and $R_L$, so they share the power equally. That 50% efficiency is why power grids don't match impedances, but radio receivers do.
+LESSON subst :: Integration by substitution
+L Substitution is the chain rule run backwards. If the integrand contains some $g(x)$ and also its derivative $g'(x)$, let $u=g(x)$, so that $du=g'(x)\,dx$.
+L The two shaded areas are always equal: $\int_0^a 2x\cos(x^2)\,dx$ becomes $\int_0^{a^2}\cos u\,du$ with $u=x^2$.
+W subst
+N Set $a=1$. What is the shared area? :: sin(1) :: 0.001 :: :: $\sin(a^2)=\sin1\approx0.841$.
+M To compute $\int 3x^2(x^3+1)^4dx$, which substitution works? :: $u=3x^2$ ;; *$u=x^3+1$ ;; $u=(x^3+1)^4$ ;; $u=x$ :: Then $du=3x^2dx$, exactly the factor in front, leaving $\int u^4du$.
+N Evaluate $\int_0^1 3x^2(x^3+1)^4\,dx$. :: 31/5 :: 0.001 :: :: The limits change too: $u$ runs from $1$ to $2$. $\left[\frac{u^5}{5}\right]_1^2=\frac{32-1}{5}=6.2$.
+N Evaluate $\int_0^{\pi/2}\sin x\cos x\,dx$. :: 1/2 :: 0.001 :: :: With $u=\sin x$: $\int_0^1u\,du=\frac12$.
+M What is $\int\frac{2x}{x^2+1}dx$? :: $2\ln|x|+C$ ;; *$\ln(x^2+1)+C$ ;; $\arctan x+C$ ;; $\frac{1}{x^2+1}+C$ :: With $u=x^2+1$, $du=2x\,dx$, it becomes $\int\frac{du}{u}=\ln u$.
+L Linear inner functions are the everyday case: $\int e^{-t/\tau}dt=-\tau e^{-t/\tau}+C$.
+N A capacitor discharges through $1$ kΩ with $i(t)=2e^{-2t}$ mA. How much charge flows from $t=0$ to $\infty$? :: 1 :: :: mC :: $\int_0^\infty 2e^{-2t}dt=2\cdot\frac12=1$ mC. In general it's $I_0\tau$.
+N How much energy does that resistor dissipate, $\int_0^\infty i^2R\,dt$, in mJ? :: 1 :: :: mJ :: $i^2=4\times10^{-6}e^{-4t}$ A², so $\int_0^\infty i^2R\,dt=4\times10^{-6}\cdot1000\cdot\frac14=10^{-3}$ J. It matches $\frac12CV_0^2$ with $V_0=2$ V and $C=\tau/R=500\,\mu$F.
+LESSON parts :: Integration by parts
+L Integrate the product rule and you get **integration by parts**: $$\int u\,dv=uv-\int v\,du$$ Choose $u$ to be the factor that gets simpler when you differentiate it.
+M For $\int x e^{x}dx$, which choice of $u$ helps? :: *$u=x$ ;; $u=e^x$ ;; $u=xe^x$ ;; $u=1$ :: $u'=1$ is simpler, and $dv=e^xdx$ integrates easily.
+O Order the steps for $\int x e^{x}dx$. :: Let $u=x$ and $dv=e^x dx$ ;; Then $du=dx$ and $v=e^x$ ;; Write $xe^x-\int e^x dx$ ;; Result: $xe^x-e^x+C$ :: That's $uv-\int v\,du$ exactly.
+N Evaluate $\int_0^1 xe^{x}\,dx$. :: 1 :: 0.001 :: :: $[xe^x-e^x]_0^1=(e-e)-(0-1)=1$.
+N Evaluate $\int_1^e \ln x\,dx$. :: 1 :: 0.001 :: :: Take $u=\ln x$, $dv=dx$: $[x\ln x-x]_1^e=(e-e)-(0-1)=1$.
+L Integrals like $\int_0^\infty t\,e^{-st}dt$ are Laplace transforms. Change $s$ and watch the area.
+W parts
+N Set $s=2$. What is $\int_0^\infty te^{-2t}dt$? :: 1/4 :: 0.002 :: :: By parts it equals $\frac{1}{s^2}=\frac14$.
+M So the Laplace transform of $t$ is... :: $\frac1s$ ;; *$\frac{1}{s^2}$ ;; $s^2$ ;; $\frac{2}{s^3}$ :: $\int_0^\infty te^{-st}dt=\left[-\frac{t}{s}e^{-st}\right]_0^\infty+\frac1s\int_0^\infty e^{-st}dt=0+\frac{1}{s^2}$.
+N Evaluate $\int_0^{\pi}x\sin x\,dx$. :: pi :: 0.001 :: :: With $u=x$, $dv=\sin x\,dx$: $[-x\cos x]_0^\pi+\int_0^\pi\cos x\,dx=\pi+0=\pi$.
+N A current $i(t)=te^{-t}$ A flows into an uncharged $0.5$ F capacitor. What is its final voltage? :: 2 :: :: V :: $q=\int_0^\infty te^{-t}dt=1$ C by parts, so $v=q/C=2$ V.
+LESSON rms :: Average and RMS values
+L The **average** of a periodic signal is $\frac1T\int_0^T v\,dt$. Its **RMS** (root mean square) is $$V_{rms}=\sqrt{\frac1T\int_0^T v^2\,dt}$$ RMS is what heats a resistor: $P=V_{rms}^2/R$. Pick a shape; every one has peak $1$.
+W rms
+M What is the average of a pure sine over a full period? :: $V_p/2$ ;; *$0$ ;; $V_p/\sqrt2$ ;; $2V_p/\pi$ :: The positive and negative halves cancel.
+N With the sine selected, what is its RMS as a fraction of the peak? :: 1/sqrt(2) :: 0.002 :: :: $\sin^2$ averages to $\frac12$, so $V_{rms}=V_p/\sqrt2\approx0.707V_p$.
+N Select the triangle. Its RMS as a fraction of the peak? :: 1/sqrt(3) :: 0.002 :: :: Squaring a linear ramp and averaging gives $\frac13V_p^2$, so $V_p/\sqrt3\approx0.577V_p$.
+N US mains is $120$ V RMS. What is its peak? :: 120*sqrt(2) :: 0.5 :: V :: $120\sqrt2\approx170$ V.
+M A square wave and a sine have the same peak. Which heats a resistor more? :: *The square wave ;; The sine ;; They're equal ;; It depends on frequency :: A square wave's RMS equals its peak; a sine's is only $0.707$ of it.
+L Add a DC offset and the squares add: $V_{rms}^2=V_{DC}^2+V_{AC,rms}^2$.
+N A signal is $3+4\sqrt2\sin(\omega t)$ V. What is its RMS? :: 5 :: :: V :: $V_{DC}=3$ and $V_{AC,rms}=4$, so $\sqrt{9+16}=5$ V.
+N A half-wave rectified sine with a $10$ V peak drives a DC (averaging) meter. What does the meter read? :: 10/pi :: 0.01 :: V :: $\frac1T\int_0^{T/2}10\sin(\omega t)\,dt=\frac{10}{\pi}\approx3.18$ V.
+N That half-wave signal has RMS $V_p/2$. How much power does it deliver into $10$ Ω? :: 2.5 :: :: W :: $V_{rms}=5$ V, so $P=\frac{25}{10}=2.5$ W.

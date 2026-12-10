@@ -1,0 +1,13 @@
+COURSE sig :: Signals :: Frequencies, samples and spectra :: #23a194 :: core
+LESSON fourier :: Fourier series
+L Any periodic signal is a sum of sines. A square wave is $$\frac4\pi\left(\sin t+\frac{\sin3t}{3}+\frac{\sin5t}{5}+\cdots\right)$$
+W fourier
+M Which harmonics build a square wave? :: All of them ;; *Odd ones only ;; Even ones only ;; Just the fundamental :: Its half-wave symmetry cancels the even ones.
+N What is the 3rd harmonic's amplitude, as a fraction of the fundamental? :: 1/3 :: 0.005 :: :: $\frac{1}{3}$. Typing 1/3 or 0.333 both work.
+M Add many terms. What happens at the jumps? :: The overshoot disappears ;; *About 9% overshoot remains ;; It becomes exact ;; It blows up :: The **Gibbs phenomenon**: the ripple gets narrower but its peak stays.
+LESSON sampling :: Sampling and aliasing
+L An ADC measures a signal $f_s$ times a second. If the signal changes too fast between samples, it impersonates a slower one. That's **aliasing**.
+W alias
+N Audio goes up to $20$ kHz. What is the minimum sample rate, in kHz? :: 40 :: :: kHz :: **Nyquist**: $f_s>2f_{max}$. CDs use $44.1$ kHz for margin.
+N A $7$ kHz tone is sampled at $10$ kHz. At what frequency does it appear, in kHz? :: 3 :: :: kHz :: $|7-10|=3$ kHz. It folds back around $f_s/2$.
+M Why put a low-pass filter before an ADC? :: To boost gain ;; *To remove content above $f_s/2$ that would alias ;; To save power ;; To add dither :: Once aliased, a tone can't be told apart from a real low one. The **anti-aliasing filter** stops it beforehand.

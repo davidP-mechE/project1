@@ -1,0 +1,29 @@
+COURSE ode :: Differential equations :: Circuits and heat, evolving in time :: #8a55d0 :: math
+LESSON rc :: RC circuits
+L Close a switch onto a resistor and a capacitor. KVL gives a first-order ODE: $$RC\frac{dv}{dt}+v=V_s$$ with solution $v(t)=V_s\left(1-e^{-t/RC}\right)$.
+L The **time constant** $\tau=RC$ sets the speed. Try it with $V_s=5$ V:
+W rc
+N What is $\tau$ for $R=10\,\text{k}\Omega$ and $C=100\,\mu\text{F}$, in seconds? :: 1 :: :: s :: $10^4\cdot10^{-4}=1$ s.
+N At $t=\tau$ the capacitor reaches what percent of $V_s$? :: 63.2 :: 0.5 :: % :: $1-e^{-1}\approx0.632$.
+M Roughly when is it fully charged? :: $\tau$ ;; $2\tau$ ;; *$5\tau$ ;; never, meaningfully :: $1-e^{-5}\approx99.3\%$. Engineers call $5\tau$ settled.
+LESSON rlc :: RLC and damping
+L Add an inductor and the ODE becomes second order: $$\ddot y+2\zeta\omega_0\dot y+\omega_0^2y=\omega_0^2u$$ Here $\omega_0$ is the natural frequency and $\zeta$ the **damping ratio**. This plot is a step response with $\omega_0=1$.
+W rlc
+M With $\zeta<1$ the step response... :: rises slowly with no overshoot ;; *overshoots and rings ;; never reaches 1 ;; grows forever :: Underdamped systems oscillate as they settle.
+N Which $\zeta$ gives the fastest response with no overshoot? :: 1 :: 0.01 :: :: **Critical damping**, $\zeta=1$.
+L For a series RLC: $\omega_0=\dfrac{1}{\sqrt{LC}}$ and $\zeta=\dfrac{R}{2}\sqrt{\dfrac{C}{L}}$.
+N $L=1$ mH and $C=1\,\mu$F. What is $\omega_0$ in krad/s? :: 31.6 :: 0.2 :: krad/s :: $1/\sqrt{10^{-9}}\approx31{,}623$ rad/s.
+N Same $L$ and $C$. Which $R$ makes it critically damped, in Ω? :: 63.2 :: 0.5 :: Ω :: $R=2\sqrt{L/C}=2\sqrt{1000}\approx63.2$ Ω.
+LESSON laplace :: The Laplace transform
+L The Laplace transform turns derivatives into multiplication by $s$, so ODEs become algebra: $$\mathcal L\{\dot f\}=sF(s)-f(0)$$
+L The RC low-pass becomes $H(s)=\dfrac{V_{out}}{V_{in}}=\dfrac{1}{1+sRC}$.
+N With $RC=0.5$ s, where is the pole of $H(s)$? :: -2 :: :: :: $1+0.5s=0$ at $s=-2$.
+M A pole in the right half-plane, $\text{Re}\,s>0$, means... :: faster settling ;; *an unstable, growing response ;; a zero in the output ;; nothing in particular :: Each pole contributes $e^{st}$; a positive real part means growth.
+M What is $\mathcal L\{1\}$, the unit step? :: $1$ ;; $s$ ;; *$1/s$ ;; $e^{-s}$ :: $\int_0^\infty e^{-st}dt=1/s$. Integrating is dividing by $s$.
+LESSON heat :: PDEs: the heat equation
+L Temperature in a rod obeys a **partial** differential equation, changing in both time and space: $$\frac{\partial u}{\partial t}=\alpha\frac{\partial^2u}{\partial x^2}$$
+L **Separation of variables** writes $u$ as a sum of sine modes, each decaying on its own: $$u(x,t)=\sum_n b_n e^{-\alpha n^2 t}\sin(nx)$$ for a rod of length $\pi$ with both ends held at $0$. Here $\alpha=1$ and the rod starts with a hot middle third.
+W heat
+M Drag time forward. Which features vanish first? :: The broad hump ;; *The sharp corners ;; Both at the same rate ;; Neither :: Sharp corners need high-$n$ modes, and those decay like $e^{-\alpha n^2t}$: fast.
+N With $\alpha=1$, the $n=3$ mode decays like $e^{-kt}$. What is $k$? :: 9 :: :: :: $\alpha n^2=9$: nine times faster than $n=1$.
+M Why should an EE care? A long, thin RC line, like an on-chip wire, obeys... :: Ohm's law only ;; *the same diffusion equation ;; the wave equation ;; no PDE at all :: Voltage on a distributed RC line diffuses exactly like heat. That's why long on-chip wires are slow: delay grows with length squared.

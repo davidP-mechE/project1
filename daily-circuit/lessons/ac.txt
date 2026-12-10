@@ -1,0 +1,21 @@
+COURSE ac :: AC and phasors :: Complex numbers that spin :: #d0453a :: core
+LESSON complex :: Complex numbers as arrows
+L A complex number $z=a+jb$ is an arrow in the plane. Engineers write $j$ because $i$ is already current. In polar form, $z=re^{j\theta}=r\angle\theta$.
+L The dashed arrow is $jz$.
+W complex
+N What is the magnitude of $3+4j$? :: 5 :: :: :: $\sqrt{9+16}=5$.
+N What is the angle of $j$, in degrees? :: 90 :: :: ° :: $j$ points straight up.
+M Multiplying by $j$... :: doubles the length ;; *rotates the arrow 90° ;; reflects it ;; does nothing :: $j=1\angle90°$. Multiplying multiplies lengths and adds angles.
+LESSON phasor :: Phasors
+L A sinusoid is the shadow of a spinning arrow. Freeze the arrow at $t=0$ and you have its **phasor**: $V_m\cos(\omega t+\phi)\ \leftrightarrow\ V_m\angle\phi$.
+W phasor
+L In phasor form, capacitors and inductors act like complex resistors called **impedances**: $$Z_R=R,\quad Z_L=j\omega L,\quad Z_C=\frac{1}{j\omega C}$$
+N What is $|Z_C|$ for $1\,\mu$F at $1$ kHz, in Ω? :: 159.2 :: 1 :: Ω :: $\frac{1}{2\pi\cdot1000\cdot10^{-6}}\approx159$ Ω.
+N A $3$ Ω resistor in series with $4$ Ω of inductive reactance. What is $|Z|$? :: 5 :: :: Ω :: $|3+4j|=5$.
+M In an inductor, current ___ voltage by 90°. :: leads ;; *lags ;; matches ;; cancels :: $Z_L=j\omega L$: voltage is $j$ times current, so voltage leads and current lags. Remember **ELI the ICE man**.
+LESSON filter :: Filters and decibels
+L An RC low-pass passes slow signals and blocks fast ones: $$|H(f)|=\frac{1}{\sqrt{1+(f/f_c)^2}},\qquad f_c=\frac{1}{2\pi RC}$$
+W bode
+N $R=1\,\text{k}\Omega$ and $C=1\,\mu$F. What is $f_c$ in Hz? :: 159.2 :: 1 :: Hz :: $\frac{1}{2\pi\cdot10^{-3}}\approx159$ Hz.
+N What is the gain at $f_c$, in dB? :: -3 :: 0.05 :: dB :: $20\log_{10}(1/\sqrt2)\approx-3.01$ dB: the **−3 dB point**.
+N Far above $f_c$, how many dB per decade does the gain change by? :: -20 :: :: dB/dec :: Each tenfold rise in $f$ cuts the gain tenfold, which is $-20$ dB.

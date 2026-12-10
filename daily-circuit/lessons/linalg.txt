@@ -1,0 +1,29 @@
+COURSE linalg :: Linear algebra :: Matrices as machines that move space :: #3b6fd8 :: math
+LESSON transform :: Matrices move space
+L A $2\times2$ matrix moves every point in the plane. Its columns say where the two basis arrows land: $\hat\imath=(1,0)$ goes to the first column, $\hat\jmath=(0,1)$ to the second.
+L Change the entries and watch the grid bend. Orange is $\hat\imath$, blue is $\hat\jmath$.
+W matrix
+M What does $\begin{pmatrix}2&0\\0&1\end{pmatrix}$ do? :: Rotates by 90° ;; *Stretches horizontally by 2 ;; Stretches vertically by 2 ;; Reflects :: $\hat\imath$ lands at $(2,0)$ and $\hat\jmath$ stays put.
+N Under $\begin{pmatrix}1&2\\0&1\end{pmatrix}$, the point $(0,1)$ lands at $(x,1)$. What is $x$? :: 2 :: :: :: It's the second column, $(2,1)$. This is a **shear**.
+M Which matrix rotates the plane 90° counter-clockwise? :: $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ ;; $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ ;; *$\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ ;; $\begin{pmatrix}-1&0\\0&-1\end{pmatrix}$ :: $\hat\imath\to(0,1)$ and $\hat\jmath\to(-1,0)$: those are the columns.
+LESSON det :: The determinant is an area
+L The shaded square starts with area $1$. After the transformation its area is $|\det A|$, where $$\det\begin{pmatrix}a&b\\c&d\end{pmatrix}=ad-bc$$
+W matrix
+N Compute $\det\begin{pmatrix}3&1\\2&4\end{pmatrix}$. :: 10 :: :: :: $3\cdot4-1\cdot2=10$.
+M What does $\det A=0$ mean? :: The matrix is a rotation ;; *Space is squashed onto a line or a point ;; Areas double ;; Nothing special :: Zero area means a dimension collapsed, so $A$ can't be undone: it has no inverse.
+M A negative determinant means... :: *The plane was flipped over ;; The area is negative ;; The matrix is invalid ;; It rotated past 180° :: The sign tracks orientation: $\hat\imath$ and $\hat\jmath$ swapped sides. The square turns blue in the widget.
+N The unit square goes through $\begin{pmatrix}2&1\\1&2\end{pmatrix}$. What is its new area? :: 3 :: :: :: $2\cdot2-1\cdot1=3$.
+LESSON eigen :: Eigenvectors
+L Most vectors get knocked off their line by a matrix. **Eigenvectors** stay on it, only stretched by a factor $\lambda$, the **eigenvalue**: $$A\mathbf v=\lambda\mathbf v$$
+L Here $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$. Rotate the blue $\mathbf v$ until $A\mathbf v$ (orange) points the same way.
+W eigen
+M At which angle do they first line up? :: 0° ;; 30° ;; *45° ;; 90° :: At 45°, $\mathbf v=(1,1)/\sqrt2$ and $A\mathbf v=3\mathbf v$.
+N What is the stretch factor $\lambda$ at 45°? :: 3 :: 0.05 :: :: $A(1,1)=(3,3)$.
+N Keep rotating. At 135° they line up again. What is $\lambda$ there? :: 1 :: 0.05 :: :: $A(-1,1)=(-1,1)$, so $\lambda=1$.
+L Why engineers care: a linear system $\dot{\mathbf x}=A\mathbf x$ splits into independent **modes** along the eigenvectors, each growing or decaying like $e^{\lambda t}$.
+M $\dot{\mathbf x}=A\mathbf x$ has eigenvalues $-1$ and $-3$. Over time the state... :: grows without bound ;; *decays to zero ;; oscillates forever ;; stays constant :: Both $e^{-t}$ and $e^{-3t}$ die out: the system is **stable**.
+LESSON systems :: Circuits are linear systems
+L Write KCL at every node of a resistor circuit and you get $A\mathbf x=\mathbf b$: node voltages in $\mathbf x$, conductances in $A$, sources in $\mathbf b$. That is what SPICE solves, over and over.
+N Solve $2x+y=5$ and $x-y=1$. What is $x$? :: 2 :: :: :: Add the equations: $3x=6$.
+M If $\det A=0$, the system $A\mathbf x=\mathbf b$... :: always has exactly one solution ;; *has no solution or infinitely many ;; has exactly two solutions ;; has $\mathbf x=0$ :: $A$ squashes space, so either $\mathbf b$ is off the squashed line (no solution) or many $\mathbf x$ land on it (infinitely many). In a circuit it usually means a floating node.
+N $\begin{pmatrix}2&0\\0&4\end{pmatrix}\mathbf x=\begin{pmatrix}6\\8\end{pmatrix}$. What is $x_1+x_2$? :: 5 :: :: :: Diagonal systems decouple: $x_1=3$ and $x_2=2$.

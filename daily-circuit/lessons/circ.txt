@@ -1,0 +1,113 @@
+COURSE circ :: Circuits :: From Ohm's law to bridges, sources and meters :: #d4a017 :: core
+LESSON ohm :: Ohm, KVL and KCL
+L Three rules carry most of circuit analysis. **Ohm's law**: $V=IR$. **KVL**: voltages around any loop sum to zero. **KCL**: currents into any node sum to zero.
+N $12$ V across $4\,\text{k}\Omega$. What is the current in mA? :: 3 :: :: mA :: $12/4000=3$ mA.
+N $5$ mA flows into a node and $2$ mA leaves through one branch. How much leaves through the other, in mA? :: 3 :: :: mA :: KCL: what goes in comes out.
+N $1$, $2$ and $3\,\text{k}\Omega$ in series. Total, in kΩ? :: 6 :: :: kΩ :: Series resistances add.
+N $6\,\text{k}\Omega$ in parallel with $3\,\text{k}\Omega$, in kΩ? :: 2 :: :: kΩ :: $\frac{6\cdot3}{6+3}=2$. A parallel pair is always smaller than its smaller resistor.
+L Power is $P=VI=I^2R=V^2/R$. Sources deliver it and resistors turn it into heat.
+L Most resistor networks collapse step by step. Here $R_1$ feeds $R_2$ and $R_3$ in parallel. Change the values and watch the currents redistribute.
+W ladder
+N A $9$ V battery drives $3$ kΩ in series with $6$ kΩ. What is the voltage across the $6$ kΩ? :: 6 :: :: V :: $I=9/9\text{ k}\Omega=1$ mA, so $6$ V across $6$ kΩ.
+M A loop has a $12$ V source and three resistors. Two of them drop $5$ V and $4$ V. The third drops... :: $9$ V ;; *$3$ V ;; $12$ V ;; $21$ V :: KVL: $12-5-4=3$ V.
+N Four $1$ kΩ resistors in parallel. Total, in kΩ? :: 0.25 :: :: kΩ :: $n$ equal resistors in parallel give $R/n$.
+N A $12$ V source drives $2$ kΩ in series with ($6$ kΩ ∥ $3$ kΩ). What current leaves the source? :: 3 :: :: mA :: $6\parallel3=2$ kΩ, so $4$ kΩ total and $12/4=3$ mA.
+N In that circuit, what current flows through the $6$ kΩ? :: 1 :: :: mA :: The parallel pair has $3\text{ mA}\times2\text{ k}\Omega=6$ V across it, so $6/6=1$ mA. The other $2$ mA takes the $3$ kΩ.
+LESSON divider :: The voltage divider
+L Two resistors in series split a voltage in proportion to their sizes: $$V_{out}=V_s\frac{R_2}{R_1+R_2}$$
+W divider
+N $V_s=12$ V, $R_1=2\,\text{k}\Omega$, $R_2=1\,\text{k}\Omega$. What is $V_{out}$? :: 4 :: :: V :: $12\cdot\frac13=4$ V.
+N You need $5$ V from $9$ V with $R_1=4\,\text{k}\Omega$. What $R_2$, in kΩ? :: 5 :: :: kΩ :: $\frac{R_2}{4+R_2}=\frac59$ gives $R_2=5$.
+M Connect a load across $R_2$. What happens to $V_{out}$? :: It rises ;; *It drops ;; It stays the same ;; It goes negative :: The load sits in parallel with $R_2$, so the bottom resistance shrinks. This is **loading**, and why dividers make poor power supplies.
+L A loaded divider is just a divider with a smaller $R_2$: replace $R_2$ with $R_2\parallel R_L$.
+N $V_s=10$ V and $R_1=R_2=10$ kΩ, loaded by $R_L=10$ kΩ. What is $V_{out}$? :: 10/3 :: 0.01 :: V :: $R_2\parallel R_L=5$ kΩ, so $10\cdot\frac{5}{15}=3.33$ V instead of $5$ V.
+N Same divider, now loaded by $1$ MΩ. What is $V_{out}$? :: 4.975 :: 0.005 :: V :: $10\text{ k}\parallel1\text{ M}\approx9.901$ kΩ, so $10\cdot\frac{9.901}{19.901}\approx4.975$ V. A load 100 times bigger barely matters.
+M For a load to change a divider's output by less than about 1%, $R_L$ should be... :: equal to $R_2$ ;; *about 100 times the divider's Thévenin resistance ;; smaller than $R_1$ ;; as small as possible :: The divider looks like $R_1\parallel R_2$ in series with the load, and the error is roughly $\frac{R_1\parallel R_2}{R_L}$.
+L Thermistors and light-dependent resistors turn a divider into a sensor: the output moves as their resistance does.
+N A thermistor reads $10$ kΩ at $25$°C and sits at the bottom of a divider with $R_1=10$ kΩ from $5$ V. Warmed up, it drops to $5$ kΩ. By how much does $V_{out}$ change? :: -5/6 :: 0.005 :: V :: It goes from $2.5$ V to $5\cdot\frac{5}{15}=1.667$ V, a change of $-0.833$ V.
+N An ADC accepts $0$ to $3.3$ V. To measure up to $12$ V with $R_2=10$ kΩ, what is the smallest $R_1$ that keeps $V_{out}\le3.3$ V? :: 120/3.3-10 :: 0.05 :: kΩ :: $12\cdot\frac{10}{R_1+10}\le3.3$ gives $R_1\ge\frac{120}{3.3}-10\approx26.4$ kΩ. In practice you'd pick the next standard value up, $27$ kΩ.
+LESSON thevenin :: Thévenin equivalents
+L Any linear network, seen from two terminals, acts like one source $V_{th}$ in series with one resistor $R_{th}$. $V_{th}$ is the open-circuit voltage. For $R_{th}$, zero the sources and look back in.
+N A divider from $12$ V with $R_1=R_2=4\,\text{k}\Omega$. What is $V_{th}$ at the midpoint? :: 6 :: :: V :: Half of $12$.
+N And $R_{th}$, in kΩ? :: 2 :: :: kΩ :: Short the source: $4\parallel4=2$ kΩ.
+N Which load resistance receives the most power, in kΩ? :: 2 :: :: kΩ :: **Maximum power transfer**: $R_L=R_{th}$.
+N How much power is that, in mW? :: 4.5 :: 0.01 :: mW :: $\frac{V_{th}^2}{4R_{th}}=\frac{36}{8000}$ W $=4.5$ mW.
+L A Thévenin source has a straight-line characteristic, $V=V_{th}-IR_{th}$. The load decides where on that line you sit: the dashed load line $V=IR_L$ crosses it at the operating point.
+W vi
+M Where does the source line cross the current axis? :: At $I=V_{th}$ ;; *At $I=V_{th}/R_{th}$, the short-circuit current ;; At $I=R_{th}$ ;; It never does :: Short the terminals and $V=0$, so $I_{sc}=V_{th}/R_{th}$.
+O Order the steps to find a Thévenin equivalent. :: Remove the load ;; Find the open-circuit voltage: that's $V_{th}$ ;; Zero the independent sources: voltage sources become shorts, current sources opens ;; Find the resistance looking back in: that's $R_{th}$ :: Alternatively, measure the short-circuit current and use $R_{th}=V_{oc}/I_{sc}$.
+N A black box reads $9$ V open-circuit and delivers $30$ mA into a short. What is $R_{th}$? :: 300 :: :: Ω :: $9/0.03=300$ Ω.
+N The same box drives a $600$ Ω load. What voltage appears across it? :: 6 :: :: V :: $9\cdot\frac{600}{300+600}=6$ V.
+N $20$ V feeds $R_1=4$ kΩ (top) and $R_2=6$ kΩ (bottom). The output is taken from the middle through a series $1.6$ kΩ. What is $R_{th}$ at the output? :: 4 :: :: kΩ :: $4\parallel6=2.4$ kΩ, plus $1.6$ kΩ in series gives $4$ kΩ. And $V_{th}=20\cdot\frac{6}{10}=12$ V.
+LESSON lc :: Capacitors and inductors
+L A capacitor stores energy in an electric field, an inductor in a magnetic one: $$i=C\frac{dv}{dt},\qquad v=L\frac{di}{dt}$$
+M At DC steady state, a capacitor acts like... :: *an open circuit ;; a short circuit ;; a resistor ;; a battery :: Voltage isn't changing, so no current flows. An inductor is the opposite: a short.
+N Energy in $100\,\mu$F charged to $10$ V, in mJ? :: 5 :: :: mJ :: $\frac12CV^2=\frac12\cdot10^{-4}\cdot100=5$ mJ.
+N Current through a $2$ H inductor rises at $3$ A/s. What is the voltage across it? :: 6 :: :: V :: $L\,\frac{di}{dt}=6$ V.
+M Why does a relay coil need a flyback diode? :: To make it switch faster ;; *Cutting inductor current causes a huge voltage spike ;; To store charge ;; To bias it :: $v=L\,di/dt$: a sudden stop means an enormous $di/dt$. The diode gives the current somewhere to go.
+L Drive a capacitor with a triangle wave. Its current is $C\frac{dv}{dt}$: a constant positive current while $v$ ramps up, a constant negative one while it ramps down.
+W capi
+N A triangle wave swinging from $-5$ to $+5$ V with a $1$ ms period drives $1\,\mu$F. What is the peak current? :: 20 :: :: mA :: The ramp covers $10$ V in $0.5$ ms, which is $20{,}000$ V/s. $i=10^{-6}\cdot20{,}000=20$ mA.
+M A capacitor's voltage can't jump instantly because... :: its dielectric is too thick ;; *a jump would need infinite current ;; charge comes in whole electrons ;; of its series resistance :: $i=C\,dv/dt$, and an instant step makes $dv/dt$ infinite. In the same way, an inductor's current can't jump.
+L The combination rules flip for capacitors: in parallel they add, and in series they combine like resistors in parallel. Inductors combine just like resistors.
+N $2\,\mu$F in series with $3\,\mu$F. What is the total, in μF? :: 1.2 :: :: μF :: $\frac{2\cdot3}{2+3}=1.2\,\mu$F.
+N A switch has been closed a long time on $12$ V, $4$ Ω and a $0.5$ H inductor in series. What current flows? :: 3 :: :: A :: At DC the inductor is a short, so $12/4=3$ A.
+N How much energy does that inductor store? :: 2.25 :: :: J :: $\frac12LI^2=\frac12\cdot0.5\cdot9=2.25$ J.
+LESSON currdiv :: Current dividers
+L Parallel branches share current in inverse proportion to their resistance: $$I_1=I\,\frac{R_2}{R_1+R_2}$$ More current takes the easier path. Resistor thickness shows each branch's share.
+W cdiv
+N $9$ mA enters $R_1=1$ kΩ in parallel with $R_2=2$ kΩ. How much flows in $R_1$? :: 6 :: :: mA :: $9\cdot\frac{2}{1+2}=6$ mA.
+M Doubling $R_2$ does what to the current in $R_1$? :: halves it ;; *increases it, by less than double ;; doubles it exactly ;; nothing :: $R_1$'s share is $\frac{R_2}{R_1+R_2}$, which rises toward $1$ as $R_2$ grows.
+L With conductances $G=1/R$ the rule looks like a voltage divider and works for any number of branches: $$I_k=I\,\frac{G_k}{G_1+G_2+\cdots}$$
+N $12$ mA splits among $1$, $2$ and $4$ kΩ in parallel. How much takes the $4$ kΩ? :: 12/7 :: 0.01 :: mA :: Conductances $1$, $0.5$ and $0.25$ mS sum to $1.75$ mS, so $12\cdot\frac{0.25}{1.75}\approx1.71$ mA.
+N A meter movement reads full scale at $1$ mA and has $100$ Ω resistance. What shunt resistor makes it read $1$ A full scale? :: 100/999 :: 0.0005 :: Ω :: At full scale the movement has $0.1$ V across it, and the shunt must carry the other $999$ mA: $0.1/0.999\approx0.1001$ Ω.
+M A current source $I$ feeds a resistor $R$ in parallel with a short. How much current flows in $R$? :: $I/2$ ;; *$0$ ;; $I$ ;; It's infinite :: A short has zero resistance, so it takes all of the current.
+O Order the steps to find the current in one branch of a ladder network. :: Combine the far branches into one equivalent resistance ;; Find the total current from the source ;; Use a current divider at the first junction ;; Repeat the divider down the ladder :: Collapse from the far end, then expand back out.
+N $10$ V feeds $1$ kΩ in series with two $2$ kΩ in parallel. How much current flows in each $2$ kΩ? :: 2.5 :: :: mA :: The total is $1+1=2$ kΩ, so $5$ mA, which splits evenly.
+LESSON power :: Power, energy and efficiency
+L Energy is power integrated over time. Batteries are rated in mAh, electricity bills in kWh: $$E=\int p\,dt,\qquad 1\text{ kWh}=3.6\text{ MJ}$$
+N A $60$ W bulb runs $5$ hours a day for $30$ days. How much energy is that? :: 9 :: :: kWh :: $60\cdot5\cdot30=9000$ Wh.
+N A $3000$ mAh, $3.7$ V phone battery stores how much energy? :: 11.1 :: :: Wh :: $3\text{ Ah}\times3.7\text{ V}=11.1$ Wh.
+L A source with internal resistance $R_s$ loses some power inside itself. Here $V_s=10$ V and $R_s=50$ Ω. Move the load and watch power and efficiency.
+W maxp
+M As $R_L$ rises past $R_s$, the efficiency... :: falls ;; *keeps rising toward 100% ;; stays at 50% ;; drops to zero :: Efficiency is $\frac{R_L}{R_s+R_L}$. Maximum power and maximum efficiency are different goals.
+N $V_s=12$ V, $R_s=2$ Ω, $R_L=10$ Ω. What is the efficiency? :: 100*10/12 :: 0.1 :: % :: $\frac{10}{12}\approx83.3\%$.
+N In that circuit, how much power is wasted inside the source? :: 2 :: :: W :: $I=12/12=1$ A, so $I^2R_s=2$ W, while the load gets $10$ W.
+L Components have power ratings. Exceed them and they overheat; designers keep about a 2× margin.
+M A $\frac14$ W, $100$ Ω resistor has $5$ V across it. Is that OK? :: *No: it dissipates $0.25$ W, right at its limit ;; Yes, with plenty of margin ;; No: it dissipates $2.5$ W ;; Yes: ratings only matter above $12$ V :: $V^2/R=25/100=0.25$ W. With the usual 2× margin, use a $\frac12$ W part.
+N A line delivers $10$ kW to a load at $240$ V through $0.5$ Ω of wire. How much power is lost in the wire? :: 868.06 :: 1 :: W :: $I=10000/240\approx41.7$ A, so $I^2R\approx868$ W.
+N Same power and wire, but delivered at $24{,}000$ V. How much is lost now? :: 0.0868 :: 0.0005 :: W :: The current drops to $0.417$ A, so the loss falls by $100^2$ to about $0.087$ W. That's why power travels at high voltage.
+LESSON norton :: Norton and source transformations
+L A Thévenin source ($V_{th}$ in series with $R_{th}$) behaves exactly like a **Norton** source: a current $I_N=V_{th}/R_{th}$ in parallel with the same $R_{th}$. Same line, same behaviour for every load.
+W vi
+N A $10$ V source with $2$ kΩ in series. What is its Norton current? :: 5 :: :: mA :: $10/2\text{ k}\Omega=5$ mA, with $2$ kΩ in parallel.
+M Can you tell a Norton from its Thévenin equivalent by measuring at the terminals? :: Yes, by the voltage ;; Yes, by the current ;; *No, never ;; Only with AC :: Every load sees identical $V$ and $I$. The power wasted inside differs, but that's hidden from the terminals.
+L **Source transformation** swaps between the two forms to simplify a circuit one piece at a time.
+O Simplify two Thévenin sources, ($V_1$, $R_1$) and ($V_2$, $R_2$), connected in parallel. :: Convert each to Norton: $V_1/R_1$ with $R_1$, and $V_2/R_2$ with $R_2$ ;; Add the parallel currents: $I=V_1/R_1+V_2/R_2$ ;; Combine the resistors: $R=R_1\parallel R_2$ ;; Convert back: $V=IR$ in series with $R$ :: Parallel current sources simply add, so the Norton form makes this easy.
+N Two batteries in parallel: $12$ V with $1$ Ω, and $10$ V with $1$ Ω. What is the open-circuit voltage? :: 11 :: :: V :: $I=12+10=22$ A and $R=0.5$ Ω, so $V=11$ V.
+N With no load, how much current circulates between those two batteries? :: 1 :: :: A :: $\frac{12-10}{1+1}=1$ A. That's why mismatched batteries shouldn't be put in parallel.
+N A $5$ mA source in parallel with $4$ kΩ, then $1$ kΩ in series to the output. What is $V_{th}$? :: 20 :: :: V :: Convert to $20$ V in series with $4$ kΩ; adding $1$ kΩ gives $V_{th}=20$ V and $R_{th}=5$ kΩ.
+N What current does that circuit push into a $5$ kΩ load? :: 2 :: :: mA :: $\frac{20}{5+5}=2$ mA.
+LESSON bridge :: Bridges and sensors
+L A **Wheatstone bridge** is two dividers side by side. The meter reads the difference $V_A-V_B$, which is zero when $$\frac{R_1}{R_2}=\frac{R_3}{R_x}$$
+W bridge
+N With $R_1=R_2=R_3=1$ kΩ, which $R_x$ balances the bridge? :: 1 :: :: kΩ :: Equal ratios: $R_x=R_3\frac{R_2}{R_1}=1$ kΩ.
+N $R_1=2$ kΩ, $R_2=1$ kΩ and $R_3=10$ kΩ. Which $R_x$ balances it? :: 5 :: :: kΩ :: $R_x=R_3\frac{R_2}{R_1}=10\cdot\frac12=5$ kΩ.
+M Why measure at balance rather than read one divider directly? :: It's faster ;; *A null doesn't depend on the supply voltage or the meter's accuracy ;; It uses less power ;; It only works with AC :: At balance the meter only has to detect zero.
+L Sensors like strain gauges change resistance by tiny amounts. A bridge turns that into a small voltage around zero, ready to amplify.
+N A bridge of four $120$ Ω arms runs from $10$ V. One arm rises to $121.2$ Ω (+1%). How big is the output, in mV? :: 24.876 :: 0.05 :: mV :: One side stays at $5$ V; the other moves to $10\cdot\frac{121.2}{241.2}\approx5.0249$ V. The difference is about $24.9$ mV.
+N For small changes, output $\approx\frac{V_s}{4}\frac{\Delta R}{R}$. What does that estimate give for the same change? :: 25 :: :: mV :: $\frac{10}{4}\cdot0.01=0.025$ V, close to the exact $24.9$ mV.
+M A second, identical gauge goes in the adjacent arm and sees the opposite strain. This... :: cancels the signal ;; *doubles the output and cancels temperature drift ;; halves the output ;; changes nothing :: Opposite changes in adjacent arms add, while equal changes, like warming, cancel.
+O Order the signal chain of a strain-gauge scale. :: A load bends a metal beam ;; The gauge's resistance changes ;; The bridge turns $\Delta R$ into millivolts ;; An instrumentation amplifier scales it up for the ADC :: Each stage turns one quantity into the next.
+LESSON meters :: Real sources and meters
+L Real voltmeters draw a little current, and real ammeters drop a little voltage, so measuring changes what you measure. Here a voltmeter reads the midpoint of two $100$ kΩ resistors fed from $10$ V.
+W meter
+N A $1$ MΩ voltmeter reads the midpoint. What does it show? :: 4.762 :: 0.005 :: V :: $100\text{ k}\parallel1\text{ M}=90.9$ kΩ, so $10\cdot\frac{90.9}{190.9}\approx4.76$ V instead of $5$ V.
+N With a $10$ MΩ meter instead, what does it show? :: 4.975 :: 0.005 :: V :: $100\text{ k}\parallel10\text{ M}\approx99.0$ kΩ, giving about $4.975$ V. The error drops roughly tenfold.
+M The error is roughly $R_{th}/R_m$. What is $R_{th}$ here? :: The meter's resistance ;; *The Thévenin resistance of the circuit at the measured node ;; The supply's resistance ;; Always $100$ kΩ :: Here $R_{th}=100\text{ k}\parallel100\text{ k}=50$ kΩ, and $50\text{ k}/1\text{ M}=5\%$, close to the real 4.8%.
+L A battery is an ideal source in series with an internal resistance $r$, so its terminal voltage sags under load.
+W vi
+N A battery reads $9.0$ V open-circuit and $8.4$ V while delivering $200$ mA. What is $r$? :: 3 :: :: Ω :: $\frac{9.0-8.4}{0.2}=3$ Ω.
+N What would that battery's short-circuit current be? :: 3 :: :: A :: $9/3=3$ A, briefly, and dangerously.
+M How should an ammeter be built and connected? :: *Very low resistance, in series ;; Very high resistance, in series ;; Very low resistance, in parallel ;; Very high resistance, in parallel :: In series it must add as little drop as possible; connected in parallel it would short the circuit.
+N A $0.5$ Ω ammeter goes into a loop of $5$ V and $10$ Ω. What does it read? :: 5000/10.5 :: 0.5 :: mA :: $\frac{5}{10.5}\approx0.476$ A instead of $0.5$ A, a 4.8% error.

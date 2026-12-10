@@ -1,0 +1,14 @@
+COURSE logic :: Digital logic :: Bits, gates and binary :: #7d8f99 :: core
+LESSON gates :: Gates and Boolean algebra
+L Digital circuits compute with two values, 0 and 1. Flip the inputs and watch each gate's output LED.
+W logic
+M Which gate outputs 1 only when its inputs differ? :: AND ;; OR ;; *XOR ;; NAND :: Exclusive-or. An XOR and an AND make a half adder.
+M By De Morgan's law, $\overline{A\cdot B}=$ :: $\bar A\cdot\bar B$ ;; *$\bar A+\bar B$ ;; $A+B$ ;; $\overline{A+B}$ :: Negate each input and swap AND with OR.
+N How many rows are in the truth table of a 3-input gate? :: 8 :: :: :: $2^3=8$.
+M Why are NAND gates called universal? :: They are the fastest ;; *Any logic function can be built from NANDs alone ;; They use no power ;; They have three inputs :: NOT, AND and OR can each be made from NANDs.
+LESSON binary :: Binary numbers
+L Each binary digit is a power of two: $1011_2 = 8+0+2+1 = 11$. Hexadecimal packs four bits per digit: $\text{0x1F}=31$.
+N What is $11010_2$ in decimal? :: 26 :: :: :: $16+8+2=26$.
+N What is $\text{0xFF}$ in decimal? :: 255 :: :: :: $15\cdot16+15=255$.
+N How many bits do you need to count 1000 different values? :: 10 :: :: bits :: $2^{10}=1024\ge1000$, while $2^9=512$ is too few.
+M In 8-bit two's complement, $11111111_2$ is... :: 255 ;; *−1 ;; −127 ;; 0 :: Add 1 and it wraps to 0, so it must be $-1$.

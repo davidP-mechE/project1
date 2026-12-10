@@ -1,0 +1,8 @@
+COURSE ctrl :: Control :: Feedback that steers :: #b0683a :: adv
+LESSON feedback :: Proportional feedback
+L Measure the output, compare it with the target, and push by $K$ times the error. With a first-order plant, the output settles at $$y_\infty=\frac{K}{1+K}$$
+W pcontrol
+N With $K=9$, where does the output settle? :: 0.9 :: 0.005 :: :: $9/10$: a 10% **steady-state error**.
+M Raising $K$... :: slows the response ;; *speeds it up and shrinks the error ;; removes the error exactly ;; changes nothing :: The error is $\frac{1}{1+K}$, and the closed-loop pole moves to $-(1+K)/\tau$.
+M What removes the steady-state error entirely? :: More proportional gain ;; *An integral term ;; A lower $K$ ;; A faster sensor :: Integral action keeps pushing while any error remains: the I in **PID**.
+M Real loops have delay. Cranking $K$ too high leads to... :: perfect tracking ;; *oscillation and instability ;; lower power ;; nothing :: With delay, each correction arrives late and overshoots, again and again.
