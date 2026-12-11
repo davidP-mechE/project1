@@ -1,0 +1,72 @@
+COURSE cplx :: Complex analysis :: Functions of z, residues and the Smith chart :: #5e60ce :: math
+LESSON cfunc :: Complex functions as maps
+L A complex function $w=f(z)$ sends points of one plane to another. You can't draw its graph (that needs four dimensions), so instead watch what it does to a grid. Left is the $z$-plane, right the $w$-plane; orange lines have constant real part, blue lines constant imaginary part.
+W cmap
+N What is the imaginary part of $(1+j)^2$? :: 2 :: :: :: $1+2j+j^2=2j$.
+M Writing $z=re^{j\theta}$, the map $z^2$... :: doubles lengths and angles ;; *squares lengths and doubles angles ;; halves angles ;; reflects the plane :: $z^2=r^2e^{j2\theta}$. The quarter-plane opens into a half-plane.
+N What is $|e^{2+3j}|$? :: e^2 :: :: :: $e^{2}e^{3j}$, and $|e^{3j}|=1$. So $e^2\approx7.39$.
+N $w=1/z$ sends the circle $|z|=2$ to a circle of what radius? :: 0.5 :: :: :: $|1/z|=1/|z|$.
+L **The Smith chart** is the map $\Gamma=\frac{z-1}{z+1}$, where $z$ is a load impedance divided by the line's $Z_0$. It squeezes the whole right half-plane of passive loads into the unit disc. Choose the last map above to see it.
+N A matched load, $z=1$. What is $\Gamma$? :: 0 :: 0.001 :: :: $\frac{1-1}{1+1}=0$: the centre of the chart, no reflection.
+M A short circuit, $z=0$, maps to... :: $\Gamma=0$ ;; $\Gamma=1$ ;; *$\Gamma=-1$ ;; $\Gamma=j$ :: $\frac{0-1}{0+1}=-1$: full reflection, inverted. An open circuit gives $+1$.
+N A load $z=1+j$. What is $|\Gamma|$? :: sqrt(5)/5 :: :: :: $\Gamma=\frac{j}{2+j}=\frac{j(2-j)}{5}=\frac{1+2j}{5}$, with magnitude $\frac{\sqrt5}{5}\approx0.447$.
+N A 100 Ω load on a 50 Ω line has $z=2$. Find $\Gamma$, then the standing-wave ratio $\text{VSWR}=\frac{1+|\Gamma|}{1-|\Gamma|}$. :: 2 :: :: :: $\Gamma=\frac13$, so $\text{VSWR}=\frac{4/3}{2/3}=2$. For a real load it's just the ratio of the impedances.
+LESSON roots :: Euler's formula and roots
+L **Euler's formula**: $e^{j\theta}=\cos\theta+j\sin\theta$. Multiplying complex numbers multiplies lengths and adds angles. So the $n$th roots of $w$ sit evenly spaced on a circle of radius $|w|^{1/n}$.
+L Blue is $w$; orange are its $n$th roots.
+W roots
+N What is the real part of $e^{j\pi}$? :: -1 :: :: :: $\cos\pi+j\sin\pi=-1$.
+N The cube roots of 8 are 2 and two complex ones. What is the real part of the complex ones? :: -1 :: :: :: $2e^{\pm j2\pi/3}=2\left(-\frac12\pm j\frac{\sqrt3}{2}\right)$.
+N What is the sum of the five 5th roots of unity? :: 0 :: 0.001 :: :: They're symmetric around the origin, so they cancel. In DSP this is why the DFT of a constant has only a DC term.
+M $\cos\theta$ equals... :: $e^{j\theta}-e^{-j\theta}$ ;; *$\frac{e^{j\theta}+e^{-j\theta}}{2}$ ;; $\frac{e^{j\theta}-e^{-j\theta}}{2j}$ ;; $e^{j\theta}$ :: Two counter-rotating phasors add to a real sinusoid. The third option is $\sin\theta$.
+N What is $j^j$ (principal value)? :: e^(-pi/2) :: :: :: $j=e^{j\pi/2}$, so $j^j=e^{j\cdot j\pi/2}=e^{-\pi/2}\approx0.208$. A real number!
+L **De Moivre**: $(\cos\theta+j\sin\theta)^n=\cos n\theta+j\sin n\theta$. Powers are rotations.
+N What is $(1+j)^8$? :: 16 :: :: :: $1+j=\sqrt2e^{j\pi/4}$, so $(1+j)^8=16e^{j2\pi}=16$.
+N $z^4=-16$ has one root in the first quadrant. What is its real part? :: sqrt(2) :: :: :: The roots are $2e^{j(\pi/4+k\pi/2)}$. The first is $2(\cos45°+j\sin45°)$, so the real part is $\sqrt2\approx1.414$.
+M The principal value of $\ln(-1)$ is... :: undefined ;; $-1$ ;; *$j\pi$ ;; $0$ :: $-1=e^{j\pi}$. The complex logarithm returns an angle in its imaginary part.
+LESSON analytic :: Analytic functions
+L A complex derivative must be the same from every direction. Write $f=u+jv$. That forces the **Cauchy–Riemann equations**: $$\frac{\partial u}{\partial x}=\frac{\partial v}{\partial y},\qquad\frac{\partial u}{\partial y}=-\frac{\partial v}{\partial x}$$ Functions that satisfy them are **analytic**, and they map tiny squares to tiny squares, only rotated and scaled by $|f'(z)|$.
+L A small grid near $z_0$ (left) and its image (right). Analytic maps keep the squares square.
+W crw
+M $f(z)=\bar z$ is... :: analytic everywhere ;; *not analytic anywhere: it flips orientation ;; analytic except at 0 ;; analytic only on the real axis :: $u=x$ and $v=-y$, so $u_x=1$ but $v_y=-1$.
+N $f(z)=z^3$. What is $|f'(1+j)|$? :: 6 :: :: :: $f'=3z^2=3(2j)=6j$.
+N The real part of $z^2$ is $u=x^2-y^2$, and its imaginary part is $v=2xy$. What is $v$ at $(1,2)$? :: 4 :: :: :: $2\cdot1\cdot2=4$. Check Cauchy–Riemann: $u_x=2x=v_y$ and $u_y=-2y=-v_x$.
+N What is $u_{xx}+u_{yy}$ for $u=x^3-3xy^2$, the real part of $z^3$? :: 0 :: 0.001 :: :: $6x-6x=0$.
+L So the real and imaginary parts of an analytic function satisfy Laplace's equation. That's why complex analysis solves 2D field problems: one part is a potential and the other traces the field lines.
+M Which function is analytic? :: $|z|$ ;; $\text{Re}\,z$ ;; *$e^z$ ;; $\bar z$ :: $e^z=e^x\cos y+je^x\sin y$ satisfies Cauchy–Riemann everywhere.
+N Near $z=\ln2$, by what factor does $e^z$ stretch small shapes? :: 2 :: :: :: $|f'(z)|=|e^{\ln2}|=2$.
+N Under $w=z^2$, two curves cross at right angles at $z=0$. At what angle do their images cross, in degrees? :: 180 :: :: ° :: At $z=0$, $f'=0$, so conformality fails and angles double. Away from 0 they'd still cross at 90°.
+LESSON cint :: Contour integrals
+L A **contour integral** adds $f(z)\,dz$ around a path. On a circle $z=c+re^{jt}$, $dz=jre^{jt}dt$. Here $f(z)=z^n$, and you can move and resize the circle.
+W cint
+N What is the imaginary part of $\oint_{|z|=1}\frac{dz}{z}$? :: 2*pi :: :: :: $\int_0^{2\pi}\frac{jre^{jt}}{re^{jt}}dt=2\pi j$. The most important integral in complex analysis.
+N What is $\oint_{|z|=1}z^2\,dz$? :: 0 :: 0.001 :: :: $z^2$ has an antiderivative, $z^3/3$, so any closed loop gives zero.
+L **Cauchy's theorem**: if $f$ is analytic on and inside $C$, then $\oint_Cf\,dz=0$. **Cauchy's integral formula**: for $a$ inside, $$\oint_C\frac{f(z)}{z-a}dz=2\pi j\,f(a)$$
+M Why doesn't $\oint\frac{dz}{z}=2\pi j$ contradict Cauchy's theorem? :: It's an exception to the rule ;; *$\frac1z$ isn't analytic at 0, which is inside the circle ;; The circle is too small ;; The integral was computed wrongly :: Move the circle off the origin in the widget: with $n=-1$ the result drops to 0.
+N What is $\oint_{|z|=1}\frac{dz}{z-2}$? :: 0 :: 0.001 :: :: The only bad point, $z=2$, is outside the circle.
+N What is the imaginary part of $\oint_{|z|=3}\frac{dz}{z-2}$? :: 2*pi :: :: :: Now $z=2$ is inside: $2\pi j$.
+N What is the imaginary part of $\oint_{|z|=2}\frac{e^z}{z-1}dz$? :: 2*pi*e :: :: :: Cauchy's formula: $2\pi j\,e^1$, so $2\pi e\approx17.1$.
+N What is $\oint_{|z|=3}\frac{dz}{z(z-2)}$? :: 0 :: 0.001 :: :: Partial fractions: $\frac{1}{z(z-2)}=\frac12\left(\frac{1}{z-2}-\frac1z\right)$. Each piece gives $2\pi j$, with opposite signs.
+LESSON residues :: Poles and residues
+L Near a simple pole $a$, $f(z)\approx\frac{c}{z-a}$. The number $c$ is the **residue**, and the **residue theorem** says $$\oint_Cf\,dz=2\pi j\sum\text{residues inside }C$$ For $f=\frac{g}{h}$ with a simple zero of $h$ at $a$: $\text{Res}=\frac{g(a)}{h'(a)}$.
+L Left: $|H(s)|$ for a pair of poles, as a heat map over the $s$-plane. Right: the frequency response $|H(j\omega)|$, which is just the slice along the $j\omega$ axis. Move the poles toward the axis.
+W resw
+M Moving the poles closer to the $j\omega$ axis makes $|H(j\omega)|$... :: flatter ;; *a taller, sharper peak ;; shift to lower frequency only ;; disappear :: The slice passes closer to the pole's peak. That's high $Q$.
+N What is the residue of $\frac{1}{(z-1)(z-2)}$ at $z=1$? :: -1 :: :: :: $\frac{1}{z-2}$ at $z=1$ is $-1$.
+N What is the residue of $\frac{e^z}{z^2}$ at $z=0$? :: 1 :: :: :: $\frac{e^z}{z^2}=\frac{1}{z^2}+\frac1z+\frac12+\cdots$. The residue is the coefficient of $\frac1z$.
+L Real integrals over the whole line close with a big semicircle in the upper half-plane: $\int_{-\infty}^\infty R(x)\,dx=2\pi j\sum\text{residues in the upper half-plane}$, when $R$ decays fast enough.
+N Use residues: what is $\int_{-\infty}^\infty\frac{dx}{1+x^2}$? :: pi :: :: :: The pole at $j$ has residue $\frac{1}{2j}$, so $2\pi j\cdot\frac{1}{2j}=\pi$.
+N What is $\int_{-\infty}^\infty\frac{dx}{x^2+4}$? :: pi/2 :: :: :: Pole at $2j$, residue $\frac{1}{4j}$: $2\pi j\cdot\frac{1}{4j}=\frac\pi2$.
+N What is $\int_{-\infty}^\infty\frac{dx}{(x^2+1)^2}$? :: pi/2 :: :: :: A double pole at $j$. Its residue is $\frac{d}{dz}(z+j)^{-2}\big|_{z=j}=\frac{-2}{(2j)^3}=\frac{1}{4j}$, giving $\frac\pi2$.
+LESSON nyquist :: The argument principle and Nyquist
+L **Argument principle**: as $z$ goes once around a closed curve, $f(z)$ winds around the origin $Z-P$ times, where $Z$ and $P$ count the zeros and poles inside.
+L Left: a circle in the $z$-plane, with three zeros (o) and one pole (x). Right: the image curve $f(z)$, squeezed to fit; count how many times it circles the origin. Grow the circle.
+W argp
+N A contour encloses 2 zeros and 1 pole. How many times does the image wind around the origin? :: 1 :: :: :: $Z-P=2-1=1$.
+L **Nyquist** applies this to $1+L(s)$ around the entire right half-plane. Plot $L(j\omega)$ and count clockwise encirclements $N$ of $-1$. The number of unstable closed-loop poles is $Z=N+P$, where $P$ counts the open loop's right-half-plane poles.
+M The Nyquist contour runs... :: around the unit circle ;; *up the $j\omega$ axis and around a huge semicircle enclosing the right half-plane ;; along the real axis ;; around the origin only :: It encloses every place an unstable pole could hide.
+N An open loop is stable ($P=0$) and its Nyquist plot circles $-1$ twice clockwise. How many unstable closed-loop poles are there? :: 2 :: :: :: $Z=N+P=2$.
+M A stable open loop whose Nyquist plot doesn't encircle $-1$ gives a closed loop that is... :: unstable ;; *stable ;; marginally stable ;; undetermined :: $Z=0+0=0$. Gain and phase margins measure how far the plot stays from $-1$.
+L Residues also invert Laplace transforms: $f(t)=\sum\text{Res}\left[F(s)e^{st}\right]$ over the poles of $F$.
+N $F(s)=\frac{1}{(s+1)(s+3)}$. What is the residue of $F(s)e^{st}$ at $s=-1$, at $t=0$? :: 0.5 :: :: :: $\frac{e^{-t}}{-1+3}=\frac12e^{-t}$, which is $\frac12$ at $t=0$.
+N So $f(t)=\frac12e^{-t}-\frac12e^{-3t}$. What is $f(1)$? :: 0.5*(e^(-1)-e^(-3)) :: :: :: $\frac12(0.368-0.050)\approx0.159$.

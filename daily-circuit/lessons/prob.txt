@@ -1,0 +1,83 @@
+COURSE prob :: Probability and statistics :: Noise, reliability and inference :: #8d6e63 :: math
+LESSON basics :: Probability rules
+L For equally likely outcomes, $P(A)=\frac{\text{favourable}}{\text{total}}$. The rules: $P(\text{not }A)=1-P(A)$, $P(A\text{ or }B)=P(A)+P(B)-P(A\text{ and }B)$, and for **independent** events $P(A\text{ and }B)=P(A)P(B)$.
+L Roll two dice many times. Bars are the observed share of each sum; the dashed triangle is the exact probability. Increase the number of rolls.
+W dice
+N What is the probability that two dice sum to 7? :: 1/6 :: :: :: Six of the 36 equally likely pairs: $(1,6),(2,5),\dots,(6,1)$.
+N What is the probability of at least one 6 in four rolls of a die? :: 1-(5/6)^4 :: :: :: Use the complement: $1-\left(\frac56\right)^4\approx0.518$. "At least one" is almost always easier this way.
+M $A$ and $B$ are disjoint (can't both happen) and each has positive probability. Are they independent? :: Yes, always ;; *No: knowing $A$ happened tells you $B$ didn't ;; Only if $P(A)=P(B)$ ;; It depends on the sample space :: Independent needs $P(A\text{ and }B)=P(A)P(B)>0$, but disjoint makes it 0.
+L **Reliability.** Parts in **series** must all work: multiply their reliabilities. Parts in **parallel** (redundant) fail only if all fail: $1-\prod(1-R_i)$.
+N Ten components in series each work with probability 0.99. What is the system reliability? :: 0.99^10 :: :: :: $0.99^{10}\approx0.904$. Many good parts make a mediocre system.
+N Two redundant power supplies, each 0.9 reliable, in parallel. What is the reliability? :: 0.99 :: :: :: $1-0.1^2=0.99$.
+N Two such redundant pairs are needed in series. What is the overall reliability? :: 0.99^2 :: :: :: Each pair is 0.99, and both pairs must work: $0.99^2=0.9801$.
+LESSON bayes :: Conditional probability and Bayes
+L $P(A\mid B)$ is the probability of $A$ once you know $B$ happened: $P(A\mid B)=\frac{P(A\text{ and }B)}{P(B)}$. Turning it around gives **Bayes' rule**: $$P(A\mid B)=\frac{P(B\mid A)\,P(A)}{P(B)}$$ with $P(B)$ found by adding over every way $B$ can happen.
+L A thousand people take a test. Orange are sick, blue are healthy; filled dots tested positive. Change the prevalence and the error rates.
+W bayesw
+N Prevalence is 1%, the test catches 99% of sick people, and 5% of healthy people falsely test positive. You test positive. What is the probability you're sick? :: 0.0099/(0.0099+0.0495) :: :: :: $\frac{0.01\cdot0.99}{0.01\cdot0.99+0.99\cdot0.05}=\frac{0.0099}{0.0594}\approx0.167$.
+M Why is it so low with such a good test? :: The test is broken ;; *Healthy people vastly outnumber sick ones, so false positives dominate ;; Bayes' rule doesn't apply to tests ;; Because 99% is rounded :: 5% of 990 healthy people (about 50) outnumber the 10 true positives.
+N A second, independent test is also positive. Starting from $\frac16$, what is the probability now? :: (0.99/6)/(0.99/6+0.05*5/6) :: :: :: $\frac{\frac16\cdot0.99}{\frac16\cdot0.99+\frac56\cdot0.05}=\frac{0.165}{0.2067}\approx0.798$. Each test's posterior is the next one's prior.
+L A **binary channel** sends 1 with probability 0.6 and 0 with probability 0.4. Each bit is flipped with probability 0.1.
+N What is the probability of receiving a 1? :: 0.58 :: :: :: $0.6\cdot0.9+0.4\cdot0.1=0.54+0.04=0.58$.
+N A 1 is received. What is the probability that a 1 was sent? :: 0.54/0.58 :: :: :: $\frac{0.54}{0.58}\approx0.931$.
+N A fault detector alarms on 95% of real faults and falsely on 2% of normal cycles. Faults occur in 0.5% of cycles. When it alarms, what is the probability of a real fault? :: 0.00475/(0.00475+0.0199) :: :: :: $\frac{0.005\cdot0.95}{0.005\cdot0.95+0.995\cdot0.02}=\frac{0.00475}{0.02465}\approx0.193$. Four alarms out of five are false.
+O Put the steps of a Bayes calculation in order. :: Write the prior for each hypothesis ;; Multiply each by the likelihood of the evidence ;; Add those products to get $P(\text{evidence})$ ;; Divide each product by that total :: The products are unnormalized posteriors; dividing makes them sum to 1.
+LESSON rv :: Random variables, mean and variance
+L A **random variable** assigns a number to each outcome. Its **mean** is $E[X]=\sum x\,p(x)$; its **variance** is $\text{Var}(X)=E[(X-\mu)^2]=E[X^2]-\mu^2$; the **standard deviation** $\sigma$ is the square root.
+N What is the mean roll of a fair die? :: 3.5 :: :: :: $\frac{1+2+\cdots+6}{6}=\frac{21}{6}$.
+N What is the variance of a fair die? :: 35/12 :: :: :: $E[X^2]=\frac{91}{6}$, so $\frac{91}{6}-3.5^2=\frac{35}{12}\approx2.917$.
+L The **binomial** distribution counts successes in $n$ independent trials, each with probability $p$: $$P(k)=\binom nk p^k(1-p)^{n-k},\qquad\mu=np,\quad\sigma^2=np(1-p)$$ The shaded band is $\mu\pm\sigma$.
+W pmfw
+N With $n=10$ and $p=0.5$, what is $P(k=5)$? :: 252/1024 :: :: :: $\binom{10}{5}=252$, divided by $2^{10}=1024$: about 0.246.
+N A link has bit-error rate 0.01. How many errors do you expect in 1000 bits? :: 10 :: :: :: $np=10$.
+N What is the standard deviation of that count? :: sqrt(9.9) :: :: :: $\sqrt{np(1-p)}=\sqrt{9.9}\approx3.15$.
+M $\text{Var}(3X+2)$ equals... :: $3\,\text{Var}(X)+2$ ;; *$9\,\text{Var}(X)$ ;; $3\,\text{Var}(X)$ ;; $9\,\text{Var}(X)+2$ :: Shifting doesn't change spread, and scaling by $a$ scales variance by $a^2$.
+N A 100-bit packet crosses that link. What is the probability it has no errors? :: 0.99^100 :: :: :: $0.99^{100}\approx0.366$.
+N An error-correcting code fixes any single error. What is the probability the packet arrives correct? :: 0.99^100+100*0.01*0.99^99 :: :: :: $P(0)+P(1)=0.99^{100}+100\cdot0.01\cdot0.99^{99}\approx0.366+0.370=0.736$. One bit of correction doubles the success rate.
+LESSON poisson :: Poisson and exponential
+L Rare, independent events at an average rate (photons, failures, packets) follow the **Poisson** distribution: $$P(k)=\frac{\lambda^ke^{-\lambda}}{k!}$$ where $\lambda$ is the expected count.
+W poissw
+N With $\lambda=2$, what is $P(0)$? :: e^(-2) :: :: :: $e^{-2}\approx0.135$.
+N With $\lambda=2$, what is $P(2)$? :: 2*e^(-2) :: :: :: $\frac{4e^{-2}}{2}=2e^{-2}\approx0.271$.
+M For a Poisson count, the mean and the variance are... :: unrelated ;; *both equal to $\lambda$ ;; $\lambda$ and $\lambda^2$ ;; $\lambda$ and $\sqrt\lambda$ :: So the standard deviation is $\sqrt\lambda$.
+L The waiting time between Poisson events is **exponential**: $P(T>t)=e^{-\lambda t}$, mean $\frac1\lambda$. It is **memoryless**: having waited tells you nothing about how much longer you'll wait.
+N A part fails at a constant rate of $2\times10^{-5}$ per hour. What is its mean time between failures, in hours? :: 50000 :: :: h :: $\frac{1}{2\times10^{-5}}=50{,}000$ h.
+N A part fails at $10^{-5}$ per hour. What is the probability it survives a year (8760 h)? :: e^(-0.0876) :: :: :: $e^{-0.0876}\approx0.916$.
+M For a part with a constant failure rate, a unit that has already run 5 years... :: is more likely to fail soon ;; *is exactly as reliable as a new one ;; is less likely to fail ;; must be replaced :: That's memorylessness. Real parts also wear out, which this model ignores.
+N A photodetector counts on average 10,000 photons per interval. Shot noise is Poisson. What is the signal-to-noise ratio $\frac{\mu}{\sigma}$? :: 100 :: :: :: $\sigma=\sqrt{10{,}000}=100$, so $\frac{10{,}000}{100}=100$. More light, better SNR, but only as $\sqrt N$.
+N A system has 20 parts in series, each failing at $10^{-6}$ per hour. What is the probability of no failure in 10,000 hours? :: e^(-0.2) :: :: :: Series failure rates add: $2\times10^{-5}$ per hour. $e^{-2\times10^{-5}\cdot10^4}=e^{-0.2}\approx0.819$.
+LESSON normal :: The normal distribution
+L The **normal** (Gaussian) density is $$f(x)=\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}$$ About 68% lies within $\pm1\sigma$, 95% within $\pm2\sigma$, 99.7% within $\pm3\sigma$.
+W normw
+N What percent of a normal distribution lies within $\pm2\sigma$? Give two decimals. :: 95.45 :: 0.05 :: % :: $\text{erf}(2/\sqrt2)\approx0.9545$.
+N Resistors have mean 1000 Ω and $\sigma=10$ Ω. What is the z-score of a 1025 Ω part? :: 2.5 :: :: :: $z=\frac{x-\mu}{\sigma}=\frac{25}{10}$.
+N What percent of a normal distribution lies more than $2\sigma$ above the mean? :: 2.275 :: 0.02 :: % :: Half of the $4.55\%$ outside $\pm2\sigma$.
+L Independent normal variables add like this: **means add and variances add**. Standard deviations add in quadrature.
+N Two resistors with $\sigma=10$ Ω each go in series. What is the $\sigma$ of the total, in Ω? :: sqrt(200) :: :: Ω :: $\sqrt{10^2+10^2}\approx14.1$ Ω, not 20.
+L Resistors generate **thermal noise** with RMS voltage $\sqrt{4kTRB}$, where $k=1.38\times10^{-23}$ J/K, $T$ is temperature and $B$ the bandwidth. It is Gaussian.
+N What is the thermal noise of 1 kΩ at 300 K in a 10 kHz bandwidth, in µV? :: 1e6*sqrt(4*1.380649e-23*300*1000*1e4) :: :: µV :: $\sqrt{4\cdot1.38\times10^{-23}\cdot300\cdot10^3\cdot10^4}\approx4.07\times10^{-7}$ V.
+N A digital receiver sees Gaussian noise with $\sigma=0.1$ V, and the decision threshold is 0.5 V from each level. The error probability is $Q(5)$. What is it, in units of $10^{-7}$? :: 2.867 :: 0.02 :: ×10⁻⁷ :: The threshold is $5\sigma$ away; $Q(5)\approx2.87\times10^{-7}$. Halve the noise and it falls to $Q(10)\approx10^{-23}$.
+M Why is noise so often Gaussian? :: Engineers assume it for convenience ;; *It's the sum of many small independent effects, and the central limit theorem makes such sums normal ;; Electrons are Gaussian ;; Filters make it Gaussian :: The next lesson shows this happening.
+LESSON clt :: Averages and the central limit theorem
+L Average $n$ independent samples: the mean stays the same but the standard deviation shrinks by $\sqrt n$. The **central limit theorem** says the average looks normal for large $n$, whatever the original distribution.
+L Here each sample is uniform on $[0,1]$. Orange is the exact distribution of the average of $n$ samples, blue a normal curve with the same mean and spread.
+W cltw
+M The average of two uniform samples has what shape? :: Flat ;; *A triangle ;; A bell already ;; Two peaks :: Middle values can be made many ways, extremes only one way.
+N A reading has $\sigma=10$ mV of noise. What is $\sigma$ of the average of 25 readings, in mV? :: 2 :: :: mV :: $\frac{10}{\sqrt{25}}=2$ mV.
+N Averaging 100 readings improves the amplitude SNR by a factor of 10. How many dB is that? :: 20 :: :: dB :: $20\log_{10}10=20$ dB.
+N Averaging 16 readings gains how many dB? :: 20*log(4) :: :: dB :: $\sqrt{16}=4$ and $20\log_{10}4\approx12.0$ dB. Each doubling of averages buys 3 dB.
+L A uniform variable on $[0,1]$ has mean $\frac12$ and variance $\frac1{12}$.
+N What is the variance of the sum of 12 independent uniform $[0,1]$ samples? :: 1 :: :: :: $12\cdot\frac1{12}=1$. So the sum minus 6 is a cheap, nearly standard normal variable.
+N An 8-bit ADC spans 2.56 V, so one step is 10 mV. Its rounding error is uniform over one step. What is the RMS quantization noise, in mV? :: 10/sqrt(12) :: :: mV :: $\frac{\Delta}{\sqrt{12}}=\frac{10}{3.464}\approx2.89$ mV.
+N How many readings must you average to cut $\sigma$ from 10 mV to 1 mV? :: 100 :: :: :: A factor of 10 needs $10^2$ samples.
+LESSON stats :: Estimation and confidence
+L From $n$ samples, estimate the mean with $\bar x$. Its **standard error** is $\frac{\sigma}{\sqrt n}$, and a 95% **confidence interval** is $\bar x\pm1.96\frac{\sigma}{\sqrt n}$.
+L Each line is a confidence interval from a fresh sample of a process whose true mean is 100 (dashed). Blue ones miss it. Change the sample size and confidence level.
+W ciw
+M A 95% confidence interval means... :: the true mean is in this interval with 95% probability, always ;; *about 95% of intervals built this way contain the true mean ;; 95% of the data lies in it ;; the estimate is 95% accurate :: The randomness is in the interval, not the true mean. Over many repeats, about 1 in 20 misses.
+N $n=25$ readings with known $\sigma=5$. What is the half-width of the 95% interval? :: 1.96 :: :: :: $1.96\cdot\frac{5}{\sqrt{25}}=1.96$.
+N How many readings give a 95% half-width of 0.5 with $\sigma=5$? :: 385 :: 0 :: :: $n=\left(\frac{1.96\cdot5}{0.5}\right)^2=384.2$, rounded up to 385.
+N To halve an interval's width, multiply the sample size by... :: 4 :: :: :: Width goes like $\frac{1}{\sqrt n}$.
+L A **hypothesis test** asks whether the data fit a default claim, the **null hypothesis**. The **p-value** is the probability of results at least this extreme if the null were true.
+M $p=0.03$ means... :: the null hypothesis has a 3% chance of being true ;; *if the null were true, results this extreme would happen 3% of the time ;; the effect is 3% large ;; the experiment is 97% reliable :: A small p-value says the data would be surprising under the null. It isn't the probability the null is true.
+N A supplier claims a mean of 1000 Ω with $\sigma=10$ Ω. You measure 16 resistors and get a mean of 1006 Ω. What is the z-statistic? :: 2.4 :: :: :: $z=\frac{1006-1000}{10/\sqrt{16}}=\frac{6}{2.5}=2.4$. Beyond 1.96, so you'd doubt the claim at the 5% level.
