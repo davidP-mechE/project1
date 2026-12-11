@@ -1,0 +1,71 @@
+COURSE odesys :: ODE systems :: Phase portraits, stability and oscillators :: #6f9a3a :: math
+LESSON firstsys :: Systems and the phase plane
+L Any higher-order ODE can be rewritten as several first-order ones. For $\ddot x+2\zeta\dot x+x=0$, set $x_1=x$ and $x_2=\dot x$: $$\dot x_1=x_2,\qquad\dot x_2=-x_1-2\zeta x_2$$ The **state** $(x_1,x_2)$ is a point moving through the **phase plane**.
+L Left: position against time. Right: the same motion in the phase plane, position across and velocity up.
+W osc2
+M With $\zeta=0$ the phase trajectory is... :: a straight line ;; *a closed loop ;; a spiral into the origin ;; a single point :: Energy is conserved, so the state circles the same loop forever.
+M With $\zeta>0$ the trajectory... :: grows outward ;; *spirals into the origin ;; stays on a loop ;; jumps between loops :: Damping drains energy each cycle, so each loop is smaller than the last.
+N Write $\ddot x+3\dot x+2x=0$ as $\dot{\mathbf x}=A\mathbf x$ with $\mathbf x=(x,\dot x)$. What is the bottom-left entry of $A$? :: -2 :: :: :: $A=\begin{pmatrix}0&1\\-2&-3\end{pmatrix}$: the first row says $\dot x_1=x_2$, the second is the ODE solved for $\ddot x$.
+L An LC tank has state $(i_L,v_C)$: $L\frac{di}{dt}=-v$ and $C\frac{dv}{dt}=i$. The stored energy $\frac12Li^2+\frac12Cv^2$ stays constant, so the trajectory is an ellipse.
+N $L=1$ mH and $C=1\,\mu$F. The capacitor voltage peaks at 1 V. What is the peak current, in mA? :: 1000*sqrt(1e-6/1e-3) :: :: mA :: Energy balance: $\frac12LI^2=\frac12CV^2$, so $I=V\sqrt{C/L}=\sqrt{10^{-3}}\approx31.6$ mA.
+N A third-order ODE becomes how many first-order equations? :: 3 :: :: :: One for each of $y$, $\dot y$ and $\ddot y$.
+N A series RLC with $R=2$ Ω, $L=1$ H and $C=0.5$ F has $\frac{d}{dt}\begin{pmatrix}i\\v_C\end{pmatrix}=\begin{pmatrix}-2&-1\\2&0\end{pmatrix}\begin{pmatrix}i\\v_C\end{pmatrix}$. What is the real part of its eigenvalues? :: -1 :: :: :: $\lambda^2+2\lambda+2=0$, so $\lambda=-1\pm j$: the circuit rings at 1 rad/s while decaying like $e^{-t}$.
+O Put the steps for turning an ODE into a state-space system in order. :: Choose state variables, one per derivative order ;; Write the derivative of each state in terms of the states ;; Collect the equations as $\dot{\mathbf x}=A\mathbf x$ ;; Read off the matrix $A$ :: In circuits the natural states are inductor currents and capacitor voltages.
+LESSON phase :: Phase portraits
+L Solutions of $\dot{\mathbf x}=A\mathbf x$ are combinations of $e^{\lambda t}\mathbf v$. A **phase portrait** draws many trajectories at once. Set the entries of $A$ and see the type change.
+W phase
+M Both eigenvalues are real and negative. The origin is a... :: saddle ;; *stable node ;; center ;; unstable spiral :: Every trajectory heads straight in, curving onto the slower eigenvector.
+M Real eigenvalues of opposite sign make a... :: *saddle ;; center ;; stable node ;; spiral :: One direction pulls in, the other pushes out. Almost every trajectory eventually escapes.
+M Complex eigenvalues with negative real part make a... :: center ;; *stable spiral ;; saddle ;; unstable node :: The imaginary part turns, the negative real part shrinks.
+M Purely imaginary eigenvalues make a... :: stable spiral ;; saddle ;; *center ;; node :: Closed orbits forever, like the undamped LC tank.
+L A shortcut uses the trace $\tau=a+d$ and determinant $\Delta=ad-bc$. If $\Delta<0$: saddle. If $\Delta>0$: stable when $\tau<0$, unstable when $\tau>0$; spiral when $\tau^2<4\Delta$, node otherwise; center when $\tau=0$.
+N What is $\Delta$ for $A=\begin{pmatrix}1&2\\3&-4\end{pmatrix}$? :: -10 :: :: :: $-4-6=-10<0$, so it's a saddle.
+M $A=\begin{pmatrix}-1&-4\\1&-1\end{pmatrix}$. The origin is a... :: stable node ;; *stable spiral ;; saddle ;; center :: $\tau=-2$ and $\Delta=1+4=5$. $\tau^2=4<4\Delta=20$, so it spirals, and $\tau<0$ makes it stable.
+N Same $A$. How long does one turn of the spiral take? :: pi :: :: :: The eigenvalues are $-1\pm2j$, so it turns at 2 rad/s: a period of $\frac{2\pi}{2}=\pi\approx3.14$.
+N $A=\begin{pmatrix}0&1\\-k&-1\end{pmatrix}$. Above which $k$ does the stable node become a stable spiral? :: 0.25 :: :: :: $\tau=-1$ and $\Delta=k$. Spiral when $1<4k$, so $k>\frac14$.
+LESSON expm :: The matrix exponential
+L For one variable, $\dot x=ax$ gives $x=e^{at}x_0$. For a system, $\mathbf x(t)=e^{At}\mathbf x_0$ with $$e^{At}=I+At+\frac{(At)^2}{2!}+\cdots$$ If $A=PDP^{-1}$, then $e^{At}=Pe^{Dt}P^{-1}$: each eigen-direction evolves on its own.
+L This $A$ has eigenvectors $(1,1)$ (orange) and $(1,-1)$ (blue), with eigenvalues $\lambda_1$ and $\lambda_2$. The state is the sum of two modes, each shrinking at its own rate.
+W modes
+N $A=\begin{pmatrix}-1&0\\0&-2\end{pmatrix}$. What is the top-left entry of $e^{A}$ (at $t=1$)? :: e^(-1) :: :: :: Diagonal matrices exponentiate entry by entry: $e^{-1}\approx0.368$.
+N Write $\mathbf x_0=(3,1)$ as $c_1(1,1)+c_2(1,-1)$. What is $c_1$? :: 2 :: :: :: $c_1+c_2=3$ and $c_1-c_2=1$, so $c_1=2$ and $c_2=1$.
+N With $\lambda_1=-1$ and $\lambda_2=-3$, $\mathbf x(t)=2e^{-t}(1,1)+e^{-3t}(1,-1)$. What is $x_1(1)$? :: 2*e^(-1)+e^(-3) :: :: :: $2e^{-1}+e^{-3}\approx0.736+0.050=0.786$.
+M At large $t$ the state lines up with... :: the faster mode's eigenvector ;; *the slower mode's eigenvector, $(1,1)$ ;; the $x$-axis ;; nothing in particular :: $e^{-3t}$ dies first, leaving the $e^{-t}$ mode. The slowest mode always dominates the tail.
+L When eigenvectors run short, $e^{At}$ grows polynomial factors. For $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$, $A^2=0$, so the series stops: $e^{At}=I+At$. That is where $te^{\lambda t}$ comes from with repeated roots.
+N For $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$, what is the top-right entry of $e^{At}$ at $t=3$? :: 3 :: :: :: $I+At=\begin{pmatrix}1&3\\0&1\end{pmatrix}$.
+N $A=\begin{pmatrix}0&-2\\2&0\end{pmatrix}$, so $e^{At}$ rotates by $2t$. What is its top-right entry at $t=\pi/4$? :: -1 :: :: :: A rotation by $\frac\pi2$: $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.
+N $A=\begin{pmatrix}-2&1\\0&-2\end{pmatrix}$ gives $e^{At}=e^{-2t}\begin{pmatrix}1&t\\0&1\end{pmatrix}$. Start at $(0,1)$. What is the largest value $x_1$ ever reaches? :: 0.5*e^(-1) :: :: :: $x_1=te^{-2t}$. Its derivative $(1-2t)e^{-2t}$ is zero at $t=\frac12$, where $x_1=\frac12e^{-1}\approx0.184$.
+LESSON nonlin :: Nonlinear systems and linearization
+L For a nonlinear system $\dot{\mathbf x}=\mathbf f(\mathbf x)$: find the **equilibria** where $\mathbf f=\mathbf 0$, then **linearize** with the Jacobian matrix of partial derivatives. Its eigenvalues give the local picture, unless one has zero real part.
+L The pendulum: $\ddot\theta=-\sin\theta-b\dot\theta$, with $g/L=1$. Start at the bottom with angular speed $\omega_0$. The dashed curve is the separatrix between swinging and spinning.
+W pend
+N At $\theta=\pi$ (balanced upside down), the Jacobian is $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ with no damping. What is its positive eigenvalue? :: 1 :: :: :: $\lambda^2=1$, so $\lambda=\pm1$: a saddle. Any nudge grows like $e^{t}$.
+M Linearized at the bottom, $\theta=0$, with no damping, the pendulum is a... :: saddle ;; *center ;; stable node ;; unstable spiral :: $\sin\theta\approx\theta$ gives $\ddot\theta=-\theta$: simple harmonic motion.
+N A 1 m pendulum with $g=9.8$ m/s². What is its small-swing period, in s? :: 2*pi/sqrt(9.8) :: :: s :: $T=2\pi\sqrt{L/g}\approx2.01$ s.
+M Push $\omega_0$ high enough and the trajectory... :: stops ;; *goes over the top and keeps spinning ;; becomes a straight line ;; returns to the start immediately :: Above the separatrix the pendulum rotates instead of swinging.
+N With $g/L=1$ and no damping, what is the smallest $\omega_0$ at the bottom that carries the pendulum over the top? :: 2 :: :: rad/s :: Energy: $\frac12\omega_0^2=1-\cos\pi=2$, so $\omega_0=2$.
+L The Jacobian of $\dot x=f(x,y)$, $\dot y=g(x,y)$ is $J=\begin{pmatrix}f_x&f_y\\g_x&g_y\end{pmatrix}$, evaluated at the equilibrium.
+N Predator–prey: $\dot x=x(3-y)$, $\dot y=y(x-2)$. At the equilibrium $(2,3)$, the eigenvalues are $\pm j\omega$. What is $\omega$? :: sqrt(6) :: :: :: $J=\begin{pmatrix}3-y&-x\\y&x-2\end{pmatrix}=\begin{pmatrix}0&-2\\3&0\end{pmatrix}$, so $\lambda^2=-6$ and $\omega=\sqrt6\approx2.45$.
+N $\dot x=x-x^3$ has equilibria at $-1$, 0 and 1. What is the linearized rate $f'(x)$ at $x=1$? :: -2 :: :: :: $f'(x)=1-3x^2=-2$: stable. At 0, $f'=1$: unstable. A bistable latch works this way.
+LESSON limitcyc :: Limit cycles and oscillators
+L An electronic oscillator needs **negative resistance** at small amplitude, to grow, and positive resistance at large amplitude, to stop growing. The **Van der Pol** equation captures this: $$\ddot x-\mu(1-x^2)\dot x+x=0$$ Every trajectory is drawn onto the same closed loop, a **limit cycle**.
+W vdp
+M Start near the origin, then start far out. Each trajectory... :: stays where it started ;; *ends up on the same loop ;; spirals into the origin ;; flies off to infinity :: Small motions grow and large ones shrink until they meet the cycle.
+N For small $\mu$, what is the amplitude of the Van der Pol limit cycle? :: 2 :: 0.05 :: :: For small $\mu$ the cycle is nearly a circle of radius 2, independent of $\mu$ and of the start.
+M A limit cycle differs from the closed orbits around a center because... :: it is larger ;; *it is isolated: nearby trajectories spiral onto it ;; it only exists with no damping ;; its period is always $2\pi$ :: Around a center every orbit is closed, and a nudge moves you to a different one. A limit cycle sets its own amplitude, which is what an oscillator needs.
+L Linearize at the origin: $\ddot x-\mu\dot x+x=0$ has eigenvalues $\frac{\mu\pm\sqrt{\mu^2-4}}{2}$.
+N With $\mu=1$, what is the real part of the eigenvalues at the origin? :: 0.5 :: :: :: $\frac{\mu}{2}=0.5>0$: an unstable spiral, so small oscillations grow.
+N With $\mu=1$, what is the imaginary part? :: sqrt(3)/2 :: :: :: $\frac{\sqrt{4-1}}{2}\approx0.866$.
+L A real LC oscillator: an amplifier supplies a negative resistance $-r$ that cancels the tank's loss $R$. Oscillation starts when the loop gain is at least 1 (the Barkhausen criterion), and the amplifier's saturation sets the amplitude, just like the $x^2$ term.
+N The tank has $L=10\,\mu$H and $C=1$ nF. At what frequency does it oscillate, in MHz? :: 1/(2*pi*sqrt(1e-14))/1e6 :: :: MHz :: $\frac{1}{2\pi\sqrt{10^{-5}\cdot10^{-9}}}=\frac{1}{2\pi\cdot10^{-7}}\approx1.59$ MHz.
+LESSON coupled :: Coupled oscillators and normal modes
+L Two identical oscillators joined by a spring of strength $k$: $$\ddot x_1=-x_1-k(x_1-x_2),\qquad\ddot x_2=-x_2-k(x_2-x_1)$$ Two **normal modes** move independently: in phase at $\omega_1=1$, and opposite at $\omega_2=\sqrt{1+2k}$.
+L Start with only the top one moving, or in a single mode.
+W coupled
+N With $k=1.5$, what is the out-of-phase frequency $\omega_2$? :: 2 :: :: rad/s :: $\sqrt{1+3}=2$.
+M Start with $x_1=1$ and $x_2=0$ and weak coupling. The motion... :: stays in the first oscillator ;; *sloshes back and forth between them ;; dies out ;; becomes chaotic :: It is a half-and-half mix of the two modes. Their small frequency difference makes **beats**.
+N With $k=0.105$, $\omega_2=1.1$. How long is one full transfer cycle (beat period $\frac{2\pi}{\omega_2-\omega_1}$)? :: 2*pi/0.1 :: :: s :: $\frac{2\pi}{0.1}\approx62.8$ s. Weaker coupling, slower exchange.
+L In matrix form $\ddot{\mathbf x}=-K\mathbf x$, and the squared mode frequencies are the eigenvalues of $K$.
+N Three masses in a row joined by springs, ends fixed: $K=\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}$. What is its largest eigenvalue, $\omega^2$ of the fastest mode? :: 2+sqrt(2) :: :: :: The eigenvalues are $2-\sqrt2$, $2$ and $2+\sqrt2\approx3.41$. The fastest mode has neighbours moving opposite: $(1,-\sqrt2,1)$.
+M In coupled resonators (band-pass filters, transformers), stronger coupling... :: merges the two resonances into one ;; *pushes the two resonant peaks farther apart ;; removes the resonance ;; doubles the frequency :: The mode frequencies split by an amount set by the coupling. Filter designers choose $k$ to make a flat passband.
+N Two coupled 1 MHz tanks with coupling coefficient $k=0.1$ resonate at $\frac{f_0}{\sqrt{1\pm k}}$. How far apart are the two peaks, in kHz? :: 1000*(1/sqrt(0.9)-1/sqrt(1.1)) :: :: kHz :: $\frac{1}{\sqrt{0.9}}-\frac{1}{\sqrt{1.1}}=1.0541-0.9535$ MHz $\approx100.6$ kHz, close to $kf_0$.

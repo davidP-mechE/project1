@@ -1,0 +1,67 @@
+COURSE pde :: PDEs and transforms :: Waves, potentials and the Fourier transform :: #c4519a :: math
+LESSON wave :: The wave equation
+L Disturbances on strings, transmission lines and in space obey the **wave equation**: $$\frac{\partial^2u}{\partial t^2}=c^2\frac{\partial^2u}{\partial x^2}$$ d'Alembert's solution is any shape moving right plus any shape moving left: $u=f(x-ct)+g(x+ct)$.
+L A bump is released from rest, with $c=1$. Run time forward. Switch on the fixed end at $x=5$ to see a reflection.
+W wave1
+M A bump released from rest... :: travels right as one piece ;; *splits into two half-height pulses moving opposite ways ;; spreads out and flattens ;; stays put and oscillates :: Released from rest means $f=g=\frac12$ of the shape, one moving each way.
+M At the fixed end the pulse comes back... :: unchanged ;; *upside down ;; doubled ;; not at all :: The end can't move, so the reflection must cancel the incoming wave there: an inverted copy. A shorted transmission line does the same to voltage.
+N $c=2$ m/s. How far has each half-pulse travelled after 3 s, in m? :: 6 :: :: m :: $ct=6$ m. Unlike diffusion, distance grows linearly with time.
+L A transmission line with inductance $L$ and capacitance $C$ per metre obeys the same equation (the telegrapher's equations without loss): $v_{xx}=LC\,v_{tt}$. So waves travel at $\frac{1}{\sqrt{LC}}$, and the line has characteristic impedance $Z_0=\sqrt{L/C}$.
+N A coax cable has $L=250$ nH/m and $C=100$ pF/m. What is its wave speed, in units of $10^8$ m/s? :: 2 :: :: ×10⁸ m/s :: $\frac{1}{\sqrt{2.5\times10^{-7}\cdot10^{-10}}}=\frac{1}{5\times10^{-9}}=2\times10^8$ m/s: two-thirds of light speed.
+N How long does a signal take to cross 10 m of that cable, in ns? :: 50 :: :: ns :: $\frac{10}{2\times10^8}=5\times10^{-8}$ s.
+N What is its characteristic impedance, in Ω? :: 50 :: :: Ω :: $\sqrt{\frac{250\times10^{-9}}{100\times10^{-12}}}=\sqrt{2500}=50$ Ω.
+N A guitar string 0.65 m long carries waves at 286 m/s with both ends fixed. Its fundamental fits half a wavelength. What frequency is it, in Hz? :: 286/1.3 :: :: Hz :: $\lambda=2L=1.3$ m, so $f=\frac{c}{\lambda}=220$ Hz: the A below middle C.
+LESSON standing :: Standing waves and modes
+L With both ends fixed at $x=0$ and $x=L$, separation of variables gives **modes** $$u_n=\sin\frac{n\pi x}{L}\cos\omega_nt,\qquad\omega_n=\frac{n\pi c}{L}$$ Each mode is a **standing wave**. The dashed curves are the two travelling waves that add up to it.
+W stand
+N How many nodes does mode $n=3$ have, not counting the two ends? :: 2 :: :: :: $\sin(3\pi x/L)=0$ at $x=L/3$ and $2L/3$.
+N The fundamental of a string is 220 Hz. What is the third harmonic, in Hz? :: 660 :: :: Hz :: $\omega_n$ is proportional to $n$: $3\times220$.
+M A standing wave is... :: a wave with zero speed ;; *the sum of two equal waves travelling opposite ways ;; only possible on strings ;; a wave with no energy :: $\sin kx\cos\omega t=\frac12[\sin(kx-\omega t)+\sin(kx+\omega t)]$.
+L The same modes appear in electrical resonators. A transmission-line stub a quarter wavelength long, shorted at the far end, looks like an open circuit at its input. Microwave filters and antennas are built from such pieces.
+N How long is a quarter-wave stub at 1 GHz in air, in cm? :: 7.5 :: :: cm :: $\lambda=\frac{3\times10^8}{10^9}=0.3$ m, and a quarter of that is 7.5 cm.
+N Same stub, built in coax where waves travel at $2\times10^8$ m/s. How long, in cm? :: 5 :: :: cm :: $\lambda=0.2$ m, so $\frac\lambda4=5$ cm. Slower waves, shorter stubs.
+N Wave speed on a string goes like $\sqrt{\text{tension}}$. Raise the tension of the 220 Hz string by 21%. What is the new fundamental, in Hz? :: 220*sqrt(1.21) :: :: Hz :: $\sqrt{1.21}=1.1$, so $242$ Hz.
+M A mode's shape $\sin\frac{n\pi x}{L}$ is an eigenvector of... :: the identity ;; *the second-derivative operator with the boundary conditions ;; the Fourier transform ;; the time derivative :: $\frac{d^2}{dx^2}\sin\frac{n\pi x}{L}=-\left(\frac{n\pi}{L}\right)^2\sin\frac{n\pi x}{L}$. PDE modes are eigenvectors of an infinite matrix.
+LESSON laplace2d :: Laplace's equation
+L Where there is no charge, electrostatic potential obeys **Laplace's equation**: $$\nabla^2V=\frac{\partial^2V}{\partial x^2}+\frac{\partial^2V}{\partial y^2}=0$$ Its solutions have a remarkable property: the value at each point is the **average** of the values around it. So there are no peaks or dips inside.
+L A square box has its top edge at 1 V and the other three at 0 V. **Relaxation** repeatedly replaces each interior point with the average of its four neighbours. Run the iterations.
+W relax
+N What is the exact potential at the centre of the box? :: 0.25 :: :: V :: Rotate the problem four times so each side gets its turn at 1 V. By superposition the four solutions add to a box with every side at 1 V, which is 1 V everywhere. By symmetry each contributes the same at the centre: $\frac14$.
+M Where is the potential highest? :: At the centre ;; *On the boundary ;; Just below the centre ;; Anywhere: it's flat :: The maximum principle: an average can't exceed all its neighbours, so the maximum sits on the edge.
+N On a grid, a point's four neighbours hold 1, 2, 3 and 6 V. What does relaxation set it to, in V? :: 3 :: :: V :: The average, $\frac{12}{4}=3$ V.
+N What is $\nabla^2(x^2+y^2)$? :: 4 :: :: :: $2+2=4$. Not harmonic. But $x^2-y^2$ is: $2-2=0$.
+L With charge present it becomes **Poisson's equation**, $\nabla^2V=-\rho/\varepsilon$.
+N Parallel plates 2 mm apart are at 0 V and 10 V, with nothing between. What is the field, in V/m? :: 5000 :: :: V/m :: In 1D Laplace says $V''=0$, so $V$ is linear and $E=\frac{10}{0.002}=5000$ V/m.
+N A coax has its inner conductor (radius 1 mm) at 10 V and its outer conductor (radius 4 mm) at 0 V. Between them $V=A\ln r+B$. What is $V$ at $r=2$ mm? :: 5 :: :: V :: $V=10\left(1-\frac{\ln r}{\ln4}\right)$ with $r$ in mm. At $r=2$: $\frac{\ln2}{\ln4}=\frac12$, so 5 V. The midpoint in potential is the geometric mean of the radii.
+LESSON ftrans :: The Fourier transform
+L A Fourier series handles periodic signals. For a single pulse, the **Fourier transform** gives a continuous spectrum: $$X(f)=\int_{-\infty}^{\infty}x(t)\,e^{-j2\pi ft}\,dt$$
+L Left: the pulse. Right: $|X(f)|$. Change the width and the shape.
+W ftw
+M Make the pulse narrower and its spectrum... :: gets narrower ;; *gets wider ;; stays the same ;; disappears :: Short in time means broad in frequency. Fast edges need bandwidth.
+N A rectangular pulse is 1 ms wide. Where is the first zero of its spectrum, in kHz? :: 1 :: :: kHz :: A rect of width $T$ has $X(f)=T\,\text{sinc}(fT)$, zero first at $f=\frac1T$.
+N A rectangular pulse of height 1 lasts 2 s. What is $X(0)$? :: 2 :: :: :: $X(0)=\int x(t)\,dt$, the area.
+L Key properties: a delay multiplies by a phase, $x(t-t_0)\leftrightarrow X(f)e^{-j2\pi ft_0}$; convolution becomes multiplication; and differentiation becomes multiplication by $j2\pi f$.
+M A delayed pulse $x(t-t_0)$ has... :: a shifted spectrum ;; *the same magnitude spectrum, with a linear phase added ;; a narrower spectrum ;; no spectrum :: Delay doesn't change which frequencies are present, only their timing.
+N The Gaussian $e^{-\pi t^2}$ transforms to itself, $e^{-\pi f^2}$. What is $|X(1)|$? :: e^(-pi) :: :: :: $e^{-\pi}\approx0.0432$. Gaussians have no ringing in either domain.
+N **Parseval**: energy is the same in both domains. What is the energy $\int_0^\infty\left(e^{-t}\right)^2dt$ of $x(t)=e^{-t}$ for $t\ge0$? :: 0.5 :: :: :: $\int_0^\infty e^{-2t}dt=\frac12$. Integrating $|X(f)|^2=\frac{1}{1+4\pi^2f^2}$ over all $f$ also gives $\frac12$.
+LESSON pdetrans :: Solving PDEs with transforms
+L Fourier-transform the heat equation $u_t=\alpha u_{xx}$ in $x$. Each wavenumber $k$ obeys a simple ODE, $\frac{dU}{dt}=-\alpha k^2U$, and decays on its own as $e^{-\alpha k^2t}$. Fine detail (large $k$) vanishes first.
+L Heat spreading from a rectangular hot spot on an infinite rod, with time measured as $\alpha t$.
+W spread
+N With $\alpha=1$, at what rate does the $k=2$ component decay? :: 4 :: :: :: $\alpha k^2=4$, so like $e^{-4t}$.
+M The width of a diffusing spot grows like... :: $t$ ;; *$\sqrt t$ ;; $t^2$ ;; $\ln t$ :: The spread is $\sqrt{2\alpha t}$. Contrast with waves, where distance grows like $t$.
+N For $\alpha=10^{-4}$ m²/s (a good metal), what is the spread $\sqrt{2\alpha t}$ after 50 s, in cm? :: 10 :: :: cm :: $\sqrt{2\cdot10^{-4}\cdot50}=\sqrt{10^{-2}}=0.1$ m.
+L Transforming back gives the **heat kernel**, the spread of a point source: $$G(x,t)=\frac{1}{\sqrt{4\pi\alpha t}}e^{-x^2/(4\alpha t)}$$ Any starting profile is a sum of these: a convolution.
+N What is the peak $G(0,t)$ when $\alpha t=\frac{1}{4\pi}$? :: 1 :: :: :: $\frac{1}{\sqrt{4\pi\cdot\frac{1}{4\pi}}}=1$.
+N To spread heat 4 times farther, how many times longer must you wait? :: 16 :: :: :: Distance goes like $\sqrt t$, so time goes like distance squared.
+N Dopants diffuse 1 µm into silicon in 30 minutes. How long to reach 2 µm at the same temperature, in minutes? :: 120 :: :: min :: Depth goes like $\sqrt{Dt}$: doubling the depth takes $2^2=4$ times as long.
+LESSON membrane :: Modes in 2D: drums and waveguides
+L In two dimensions, $u_{tt}=c^2(u_{xx}+u_{yy})$. On a square drum of side $a$ with fixed edges, the modes are $$\sin\frac{m\pi x}{a}\sin\frac{n\pi y}{a},\qquad f_{mn}\propto\sqrt{m^2+n^2}$$ Orange is up and blue is down; the white lines between them are **nodal lines** that never move.
+W membrane
+N On a square drum, what is $f_{12}/f_{11}$? :: sqrt(5)/sqrt(2) :: :: :: $\frac{\sqrt{1+4}}{\sqrt{1+1}}\approx1.58$. Not a whole number: that's why drums don't sound musical the way strings do.
+M How many interior nodal lines does mode $(2,1)$ have? :: none ;; *one, down the middle ;; two ;; four :: $\sin\frac{2\pi x}{a}$ is zero at $x=a/2$; $\sin\frac{\pi y}{a}$ has no interior zero.
+L A **rectangular waveguide** of width $a$ carries microwaves in modes like these, but each mode has a **cutoff**: below it the wave can't propagate. The lowest, TE₁₀, has $f_c=\frac{c}{2a}$: half a wavelength must fit across.
+N WR-90 waveguide is 22.86 mm wide. What is its TE₁₀ cutoff, in GHz? Use $c=3\times10^8$ m/s. :: 3e8/(2*0.02286)/1e9 :: :: GHz :: $\frac{3\times10^8}{0.04572}\approx6.56$ GHz.
+N What is the cutoff of the next mode across the width, TE₂₀, in GHz? :: 3e8/0.02286/1e9 :: :: GHz :: Twice as high: about 13.1 GHz.
+M WR-90 is 10.16 mm tall, so TE₀₁ cuts off near 14.8 GHz. A 10 GHz signal travels in... :: no mode at all ;; *only TE₁₀ ;; TE₁₀ and TE₂₀ ;; every mode :: 10 GHz is above 6.56 GHz but below 13.1 and 14.8 GHz. Single-mode operation is exactly why X-band uses this size.
+N In the guide, the wavelength stretches: $\lambda_g=\frac{\lambda_0}{\sqrt{1-(f_c/f)^2}}$. At 10 GHz, what is $\lambda_g$ in WR-90, in mm? :: 30/sqrt(1-(3e8/(2*0.02286)/1e10)^2) :: :: mm :: $\lambda_0=30$ mm and $f_c/f\approx0.656$, so $\lambda_g=\frac{30}{\sqrt{1-0.431}}\approx39.8$ mm.
