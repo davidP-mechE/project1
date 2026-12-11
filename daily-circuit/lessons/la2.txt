@@ -1,0 +1,84 @@
+COURSE la2 :: Linear algebra II :: Subspaces, least squares and the SVD :: #4e8fbf :: math
+LESSON null :: Null space and column space
+L Two subspaces describe what a matrix does. The **column space** $C(A)$ is every possible output $A\mathbf x$: the span of the columns. The **null space** $N(A)$ is every input that $A$ sends to zero. For an $m\times n$ matrix of rank $r$: $$\dim C(A)=r,\qquad\dim N(A)=n-r$$ This is the **rank–nullity theorem**.
+L This matrix starts singular: its second column is twice the first. The orange line is the column space, and every point on the blue line lands on the origin. Change $d$ and both lines vanish: the rank jumps to 2.
+W nullsp
+N $A=\begin{pmatrix}1&2\\2&4\end{pmatrix}$. Its null space is spanned by $(2,k)$. What is $k$? :: -1 :: :: :: Both rows say $x+2y=0$. With $x=2$, $y=-1$.
+N A $3\times5$ matrix has rank 3. What is the dimension of its null space? :: 2 :: :: :: $n-r=5-3=2$.
+M $A\mathbf x=\mathbf b$ has a solution exactly when... :: $\mathbf b=\mathbf 0$ ;; *$\mathbf b$ is in the column space of $A$ ;; $\mathbf b$ is in the null space ;; $A$ is square :: $A\mathbf x$ is a combination of the columns, so $\mathbf b$ must be one too.
+N What is the rank of $\begin{pmatrix}1&1&1\\1&2&3\\2&3&4\end{pmatrix}$? :: 2 :: :: :: Row 3 = row 1 + row 2, and rows 1 and 2 are independent.
+L The **complete solution** of $A\mathbf x=\mathbf b$ is one particular solution plus anything in the null space: $\mathbf x=\mathbf x_p+\mathbf x_n$.
+N The single equation $x+y+z=6$ in three unknowns. What is the dimension of its solution set? :: 2 :: :: :: Rank 1, three unknowns: $3-1=2$. It's a plane through $(2,2,2)$.
+N A circuit graph has 4 nodes and 6 branches, every pair of nodes joined. How many independent loops (meshes) does it have? :: 3 :: :: :: The incidence matrix has rank $n-1=3$. Independent loops $=b-n+1=6-4+1=3$: the dimension of a null space.
+O Put the steps for the complete solution of $A\mathbf x=\mathbf b$ in order. :: Eliminate to echelon form ;; Identify pivot and free variables ;; Set the free variables to 0 for a particular solution ;; Find null-space vectors from the free variables ;; Add the null space to the particular solution :: Particular plus null space, every time.
+LESSON orth :: Orthogonality and Gram–Schmidt
+L An **orthonormal** basis has unit vectors at right angles. Coordinates are then just dot products, $c_i=\mathbf q_i\cdot\mathbf x$, and the matrix $Q$ of those vectors satisfies $Q^TQ=I$.
+L **Gram–Schmidt** builds one from any independent vectors: normalize $\mathbf a$ to get $\mathbf q_1$; subtract from $\mathbf b$ its projection onto $\mathbf q_1$; normalize what's left to get $\mathbf q_2$. The dark arrows are $\mathbf q_1$ and $\mathbf q_2$.
+W gs
+N $\mathbf a=(3,4)$. What is the $x$-component of $\mathbf q_1$? :: 0.6 :: :: :: $\frac{(3,4)}{5}=(0.6,0.8)$.
+N Next, $\mathbf b=(1,0)$. What is the $x$-component of $\mathbf q_2$? :: 0.8 :: :: :: $\mathbf b-(\mathbf b\cdot\mathbf q_1)\mathbf q_1=(1,0)-0.6(0.6,0.8)=(0.64,-0.48)$. Its length is 0.8, so $\mathbf q_2=(0.8,-0.6)$.
+M For a square matrix $Q$ with orthonormal columns, $Q^{-1}$ is... :: $Q$ ;; *$Q^T$ ;; $-Q$ ;; it may not exist :: $Q^TQ=I$. Inverting costs nothing, which is why orthonormal bases are prized.
+N With $\mathbf q_1=(0.6,0.8)$, what is the coordinate of $\mathbf x=(2,1)$ along $\mathbf q_1$? :: 2 :: :: :: $0.6\cdot2+0.8\cdot1=2$.
+L Every vector in the **row space** is orthogonal to every vector in the **null space**: $A\mathbf x=\mathbf 0$ says $\mathbf x$ is perpendicular to each row. Functions have dot products too: $\langle f,g\rangle=\int f(t)g(t)\,dt$.
+M The row space and the null space of a matrix are... :: the same space ;; *orthogonal complements ;; always one-dimensional ;; unrelated :: Together they fill $\mathbb R^n$, at right angles.
+N What is $\int_0^{2\pi}\sin^2t\,dt$, the squared length of $\sin t$? :: pi :: :: :: $\sin^2t=\frac{1-\cos2t}{2}$ averages to $\frac12$ over a period: $\frac12\cdot2\pi=\pi$. And $\int_0^{2\pi}\sin t\cos t\,dt=0$: sine and cosine are orthogonal.
+N A Fourier coefficient is a projection: $b_1=\frac1\pi\int_{-\pi}^{\pi}f(t)\sin t\,dt$. What is $b_1$ for $f(t)=t$? :: 2 :: :: :: By parts, $\int_{-\pi}^{\pi}t\sin t\,dt=\left[-t\cos t+\sin t\right]_{-\pi}^{\pi}=\pi-(-\pi)=2\pi$. Divide by $\pi$: 2.
+LESSON lsq :: Least squares
+L More equations than unknowns, as with noisy measurements, and $A\mathbf x=\mathbf b$ usually has no solution. **Least squares** picks the $\hat{\mathbf x}$ that minimizes $|A\mathbf x-\mathbf b|^2$. At the best fit the error is perpendicular to the column space, which gives the **normal equations** $$A^TA\hat{\mathbf x}=A^T\mathbf b$$
+L Fit a line to the six points by hand. The dashed segments are the residuals; least squares minimizes the sum of their squares.
+W lsqw
+M At the least-squares solution, the residual $\mathbf b-A\hat{\mathbf x}$ is... :: zero ;; *orthogonal to the column space of $A$ ;; parallel to $\mathbf b$ ;; as large as possible :: Any error left along the column space could still be reduced.
+N Fit a single constant $c$ to the measurements 2, 4 and 9. What is $c$? :: 5 :: :: :: $A=(1,1,1)^T$, so $3c=15$: the least-squares constant is the mean.
+N Fit $y=mx$ through the origin to $(1,2)$, $(2,3)$ and $(3,7)$. What is $m$? :: 29/14 :: :: :: $m=\frac{\sum xy}{\sum x^2}=\frac{2+6+21}{1+4+9}=\frac{29}{14}\approx2.07$.
+L For a line $y=mx+c$ the normal equations are $$\begin{pmatrix}\sum x^2&\sum x\\\sum x&n\end{pmatrix}\begin{pmatrix}m\\c\end{pmatrix}=\begin{pmatrix}\sum xy\\\sum y\end{pmatrix}$$
+N Fit $y=mx+c$ to $(0,1)$, $(1,3)$ and $(2,4)$. What is $m$? :: 1.5 :: :: :: $\sum x=3$, $\sum x^2=5$, $\sum y=8$, $\sum xy=11$, $n=3$. Solve $5m+3c=11$ and $3m+3c=8$: subtract to get $2m=3$.
+N Same fit. What is $c$? :: 7/6 :: :: :: $3c=8-3(1.5)=3.5$, so $c=\frac76\approx1.167$.
+N A resistor reads 2.1 V at 1 mA, 3.9 V at 2 mA and 6.0 V at 3 mA. Fit $V=RI$. What is $R$, in kΩ? :: 27.9/14 :: :: kΩ :: $R=\frac{\sum IV}{\sum I^2}=\frac{2.1+7.8+18}{1+4+9}=\frac{27.9}{14}\approx1.99$ kΩ.
+O Put the least-squares recipe in order. :: Form $A^TA$ ;; Form $A^T\mathbf b$ ;; Solve $A^TA\hat{\mathbf x}=A^T\mathbf b$ ;; Compute the residual $\mathbf b-A\hat{\mathbf x}$ to judge the fit :: In practice libraries use QR or the SVD instead of forming $A^TA$, which squares the condition number.
+LESSON projmat :: Projection matrices
+L Projecting onto the line through $\mathbf a$ is a matrix: $$P=\frac{\mathbf a\mathbf a^T}{\mathbf a^T\mathbf a}$$ Onto the column space of $A$: $P=A(A^TA)^{-1}A^T$. Least squares is $A\hat{\mathbf x}=P\mathbf b$.
+L Turn the line and the vector. Blue is $\mathbf x$, orange is $P\mathbf x$, dashed is the error $\mathbf x-P\mathbf x$.
+W projm
+N What is the top-left entry of the projection onto the line through $(1,1)$? :: 0.5 :: :: :: $\frac{1}{2}\begin{pmatrix}1&1\\1&1\end{pmatrix}$.
+M Projecting twice gives... :: zero ;; *the same as projecting once: $P^2=P$ ;; twice the result ;; the original vector :: Once you're on the line, projecting again changes nothing.
+M The eigenvalues of a projection matrix are... :: any real numbers ;; *0 and 1 ;; 1 and −1 ;; all 1 :: Vectors on the line are kept ($\lambda=1$); vectors perpendicular to it vanish ($\lambda=0$).
+N Project $(1,2,3)$ onto the $xy$-plane. What is the length of the result? :: sqrt(5) :: :: :: $(1,2,0)$ has length $\sqrt5\approx2.24$.
+L **Reflection** across the line is $R=2P-I$: go to the line, then the same distance again.
+N Reflect $(3,1)$ across the line $y=x$. What is the new $y$-coordinate? :: 3 :: :: :: $R=2\cdot\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}-I=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, which swaps coordinates: $(1,3)$.
+N What is the determinant of any 2D reflection? :: -1 :: :: :: It keeps area but flips orientation.
+N For the line at angle 30°, $P=\begin{pmatrix}\cos^2\theta&\cos\theta\sin\theta\\\cos\theta\sin\theta&\sin^2\theta\end{pmatrix}$. What is its top-right entry? :: sqrt(3)/4 :: :: :: $\frac{\sqrt3}{2}\cdot\frac12=\frac{\sqrt3}{4}\approx0.433$.
+LESSON sym :: Symmetric matrices and quadratic forms
+L A **symmetric** matrix ($A=A^T$) is the best kind: real eigenvalues and perpendicular eigenvectors, so $A=Q\Lambda Q^T$. This is the **spectral theorem**.
+L The curve is $\mathbf x^TA\mathbf x=1$ for $A=\begin{pmatrix}a&b\\b&c\end{pmatrix}$. Its axes lie along the eigenvectors. With both eigenvalues positive it's an ellipse; with mixed signs, a hyperbola.
+W quadf
+N What is the smaller eigenvalue of $\begin{pmatrix}2&1\\1&2\end{pmatrix}$? :: 1 :: :: :: $\lambda^2-4\lambda+3=0$, so $\lambda=3$ and $1$, with eigenvectors $(1,1)$ and $(1,-1)$.
+M A symmetric matrix is **positive definite** exactly when... :: all its entries are positive ;; *all its eigenvalues are positive ;; its determinant is positive ;; its trace is positive :: Then $\mathbf x^TA\mathbf x>0$ for every nonzero $\mathbf x$. A positive determinant alone allows two negative eigenvalues.
+N For $A=\begin{pmatrix}3&2\\2&3\end{pmatrix}$, what is $\mathbf x^TA\mathbf x$ at $\mathbf x=(1,-1)$? :: 2 :: :: :: $3x^2+4xy+3y^2=3-4+3=2$.
+L Energy is a quadratic form. Two coupled inductors store $\frac12\mathbf i^TL\mathbf i$ with $L=\begin{pmatrix}L_1&M\\M&L_2\end{pmatrix}$. Stored energy can't be negative, so $L$ must be positive definite: $M^2<L_1L_2$.
+N $L_1=4$ mH and $L_2=9$ mH. What is the largest possible mutual inductance $M$, in mH? :: 6 :: :: mH :: $M<\sqrt{L_1L_2}=\sqrt{36}=6$ mH.
+N Same coils with $M=3$ mH. What is the coupling coefficient $k=\frac{M}{\sqrt{L_1L_2}}$? :: 0.5 :: :: :: $\frac36=0.5$.
+N What is the area enclosed by $\mathbf x^TA\mathbf x=1$ for $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$? :: pi/sqrt(3) :: :: :: Along each eigenvector the semi-axis is $\frac{1}{\sqrt\lambda}$: $1$ and $\frac{1}{\sqrt3}$. Area $=\pi\cdot1\cdot\frac{1}{\sqrt3}\approx1.81$.
+LESSON svd :: The singular value decomposition
+L Every matrix, of any shape, factors as $$A=U\Sigma V^T$$ a rotation, a stretch along perpendicular axes by **singular values** $\sigma_1\ge\sigma_2\ge\dots\ge0$, then another rotation. The unit circle always maps to an ellipse with semi-axes $\sigma_1$ and $\sigma_2$.
+L Change the matrix. Orange arrows are $\sigma_1\mathbf u_1$ and $\sigma_2\mathbf u_2$; the dashed arrows on the circle are $\mathbf v_1$ and $\mathbf v_2$, the inputs that land on them.
+W svdw
+N What are the singular values of $\begin{pmatrix}3&0\\0&-2\end{pmatrix}$? Give the smaller. :: 2 :: :: :: Singular values are never negative: the sign goes into $U$ or $V$. So 3 and 2.
+M The singular values are the square roots of the eigenvalues of... :: $A$ ;; *$A^TA$ ;; $A+A^T$ ;; $A^{-1}$ :: $A^TA=V\Sigma^2V^T$. That's how you compute them by hand.
+N What is $\sigma_1$ for $\begin{pmatrix}3&0\\4&5\end{pmatrix}$? :: sqrt(45) :: :: :: $A^TA=\begin{pmatrix}25&20\\20&25\end{pmatrix}$ with eigenvalues 45 and 5, so $\sigma_1=\sqrt{45}\approx6.71$.
+N Same matrix. What is $\sigma_1\sigma_2$? :: 15 :: :: :: $\sqrt{45}\cdot\sqrt5=15=|\det A|$: the ellipse's area is $\pi\sigma_1\sigma_2$.
+L Keep only the largest singular values and you get the best low-rank approximation (Eckart–Young). That's image compression and noise removal. The **condition number** $\kappa=\sigma_1/\sigma_n$ says how much the matrix can amplify errors.
+N What is the condition number of $\begin{pmatrix}100&0\\0&0.1\end{pmatrix}$? :: 1000 :: :: :: $\frac{100}{0.1}=1000$.
+N A 1000 × 1000 image is stored as a rank-50 SVD: 50 columns of $U$, 50 of $V$ and 50 singular values. What percent of the original storage is that? :: 100*50*2001/1e6 :: 0.1 :: % :: $50(1000+1000+1)=100{,}050$ numbers instead of $10^6$: about 10%.
+N A matrix has singular values 5, 3 and 1. How far is its best rank-1 approximation in the Frobenius norm, $\sqrt{\text{sum of discarded }\sigma^2}$? :: sqrt(10) :: :: :: Dropping 3 and 1 leaves an error of $\sqrt{9+1}=\sqrt{10}\approx3.16$.
+LESSON cond :: Conditioning and sensitivity
+L Some systems amplify tiny errors in the data into huge errors in the answer. The **condition number** $\kappa=\sigma_{\max}/\sigma_{\min}$ bounds it: $$\frac{|\delta\mathbf x|}{|\mathbf x|}\le\kappa\,\frac{|\delta\mathbf b|}{|\mathbf b|}$$
+L Two lines meet at the origin. Nudge one sideways by $e$ and watch the crossing move. Now make the lines nearly parallel.
+W condw
+N With the lines at 30° and a nudge of $e=0.1$, how far does the crossing move? :: 0.2 :: :: :: It moves $\frac{e}{\sin\theta}=\frac{0.1}{0.5}=0.2$.
+M Nearly parallel lines make a system... :: well-conditioned ;; *ill-conditioned ;; inconsistent ;; singular :: The crossing barely pins down $x$. One more degree and the lines are parallel: singular.
+N $\kappa=10^6$ and the data has a relative error of $10^{-8}$. What is the worst-case relative error in the answer, in percent? :: 1 :: :: % :: $10^6\cdot10^{-8}=10^{-2}=1\%$.
+N What is $\kappa$ for $\begin{pmatrix}1&0\\0&10^{-3}\end{pmatrix}$? :: 1000 :: :: :: $\frac{1}{0.001}=1000$.
+L Rule of thumb: you lose about $\log_{10}\kappa$ significant digits. Double precision carries about 16.
+N With $\kappa=10^{10}$, about how many trustworthy digits remain in double precision? :: 6 :: :: digits :: $16-10=6$.
+M Which matrix is perfectly conditioned, $\kappa=1$? :: Any diagonal matrix ;; *Any orthogonal (rotation or reflection) matrix ;; Any symmetric matrix ;; Any upper-triangular matrix :: Rotations keep lengths, so every singular value is 1.
+N What is $\kappa$ for $\begin{pmatrix}1&1\\1&1.001\end{pmatrix}$? :: (2.001+sqrt(2.001^2-0.004))/(2.001-sqrt(2.001^2-0.004)) :: 5 :: :: It's symmetric and positive definite, so $\kappa=\lambda_1/\lambda_2$. Trace 2.001 and determinant 0.001 give $\lambda\approx2.0005$ and $0.0005$, so $\kappa\approx4002$.
